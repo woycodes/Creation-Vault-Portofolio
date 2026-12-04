@@ -1,0 +1,11 @@
+/* Article card: used on the homepage carousel and the /articles/ list.
+   Relies on the palette variables both stylesheets define. */
+.a-card { display: flex; flex-direction: column; height: 100%; border-radius: 24px; background: var(--peach-soft); text-decoration: none; overflow: hidden; transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+.a-card:hover { transform: translateY(-4px); }
+.a-card__img { aspect-ratio: 16 / 9; background: var(--navy) center / cover no-repeat; }
+.a-card__img--empty { background: var(--navy) url("/assets/img/mark.svg") center / 64px no-repeat; }
+.a-card__body { padding: 20px 22px 24px; display: flex; flex-direction: column; gap: 8px; }
+.a-card__date { font-size: 13px; color: var(--ink-soft); }
+.a-card__title { margin: 0; font-size: 21px; line-height: 1.25; letter-spacing: -0.015em; }
+.a-card__excerpt { margin: 0; font-size: 15px; color: var(--ink-soft); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+

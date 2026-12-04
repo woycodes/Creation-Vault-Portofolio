@@ -1,6 +1,15 @@
 # Creation Vault Web
 
-Static site (index.html, assets/css, assets/js). Preview with `python3 scripts/serve.py` on http://localhost:5280 (supports HTTP Range so audio can seek; plain `http.server` can't). Port 5173 belongs to the majikkuhando project. Bump the `?v=` query on CSS/JS links in index.html after editing them.
+Static site (index.html, assets/css, assets/js). Preview with `python3 scripts/serve.py` on http://localhost:5280 (supports HTTP Range so audio can seek; plain `http.server` can't). Port 5173 belongs to the majikkuhando project. Bump the `?v=` query on CSS/JS links in index.html, articles/index.html and dashboard/index.html after editing them.
+
+## Articles and dashboard
+
+- `/articles/<slug>/` pages, `articles/index.json` and article images are written by the hidden `/dashboard/` (keyword gate). On the live site the dashboard commits to `main` through the GitHub API, so `articles/` changes on the remote without this laptop: always `git pull --rebase` before pushing, and never commit test articles made locally (reset `articles/index.json` to `{"articles": []}`).
+- `encryption/` (keyword, vault script, token guide in its README) is gitignored and must never be pushed. The keyword must never appear in tracked files; `dashboard/vault.json` holds only the encrypted check and token.
+
+## Deploy
+
+GitHub Pages from `woycodes/Creation-Vault-Portofolio`, branch `main`, root (custom domain www.creationvault.art). After a change is verified in the preview: commit, `git pull --rebase`, `git push origin main`, then make sure a "pages build and deployment" run starts (`gh run list`; if none or it's stuck in queue, `gh api -X POST repos/woycodes/Creation-Vault-Portofolio/pages/builds`).
 
 ## Design rules: antislop
 

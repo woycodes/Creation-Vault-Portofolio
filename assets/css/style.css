@@ -536,6 +536,34 @@ p { margin: 0; }
   }
 }
 
+/* Articles carousel: a sliding row of cards, three across on desktop. */
+.news { max-width: var(--max); margin: 0 auto; padding: clamp(80px, 10vw, 140px) var(--gutter) 0; }
+.news__head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 32px; }
+.news h2 { font-size: clamp(36px, 4.6vw, 64px); font-weight: 800; letter-spacing: -0.04em; }
+.news__controls { display: flex; gap: 10px; }
+.news__btn {
+  width: var(--tap); height: var(--tap);
+  border-radius: 50%;
+  display: grid; place-items: center;
+  box-shadow: inset 0 0 0 1.5px var(--navy);
+  transition: background 0.2s, color 0.2s;
+}
+.news__btn svg { width: 20px; height: 20px; }
+.news__btn:hover { background: var(--navy); color: var(--white); }
+.news__btn:active { background: #121c38; color: var(--white); }
+.news__btn:disabled { opacity: 0.35; cursor: not-allowed; background: none; color: var(--navy); }
+.news__viewport { overflow: hidden; margin: 0 -8px; padding: 8px; }
+.news__track {
+  --per: 3;
+  list-style: none;
+  margin: 0; padding: 0;
+  display: flex;
+  transition: transform 0.8s var(--ease), opacity 0.4s;
+}
+.news__track > li { flex: 0 0 calc(100% / var(--per)); padding: 0 8px; }
+.news__track.is-swapping { opacity: 0; }
+.news .link-text { margin-top: 24px; }
+
 /* Why Creation Vault: the philosophy on the left, what a client gets on a navy card on the
    right, so this reads as a promise rather than another service block. */
 .why {
@@ -800,6 +828,7 @@ p { margin: 0; }
   .feature--flip .panel,
   .releases__player { justify-self: center; }
   .why { grid-template-columns: 1fr; }
+  .news__track { --per: 2; }
   .voices__grid { grid-template-columns: 1fr 1fr; }
   .bubble,
   .bubble:nth-child(4) { grid-column: auto; }
@@ -864,6 +893,8 @@ p { margin: 0; }
   .feature--mix .ab { left: 14px; }
   .prices { grid-template-columns: 1fr; }
   .voices__grid { grid-template-columns: 1fr; gap: 32px; }
+  .news__track { --per: 1; }
+  .news__head { align-items: center; }
   .bubble { padding: 20px 20px 24px; }
   .bubble blockquote { font-size: 17px; }
   .contact { border-radius: 28px; }

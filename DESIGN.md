@@ -30,6 +30,8 @@ Design Read: studio landing page for musicians, creators and filmmakers, in a pi
 - 2026-11-18: message field back to the single pill with the send button inside, no visible label above (owner asked to restore the earlier look). Kept: a screen-reader label. Collides with R-39 (visible field label) and R-11 (pill radius).
 - 2026-12-03: nav pills (Pesan, language) and hero buttons are full capsules (owner asked). Collides with R-11 (radius scale); controls inside panels keep the 16px radius.
 - Link preview: `assets/img/og-banner.png` (1200×630, from Logo-banner.png) is the Open Graph / Twitter image, so shared links show the logo instead of a client photo.
+- 2026-12-04: the homepage articles carousel autoplays (one card every 5 s, new random set after more than two full rounds), as the owner asked. Kept: pauses on hover, focus and hidden tab; no autoplay under reduced motion; prev/next buttons. Collides with R-39 (no visible pause control).
+- 2026-12-04: English is the default; Indonesian only when the browser's first language is Indonesian or the visitor picks it.
 - **Spacing:** large section padding separates services so each reads as its own scene; tight spacing inside each block.
 
 ## Content rules

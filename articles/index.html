@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("cv-lang"); } catch (e) {}
+      var first = (navigator.languages && navigator.languages[0]) || navigator.language || "";
+      var indo = /^(id|in)(-|$)/i.test(first);
+      document.documentElement.lang = saved === "id" || saved === "en" ? saved : indo ? "id" : "en";
+    })();
+  </script>
+  <title>Articles · Creation Vault</title>
+  <meta name="description" content="Articles from Creation Vault, an audio studio for musicians, creators, game developers and filmmakers." />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="icon" type="image/svg+xml" href="/assets/img/mark.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Creation Vault" />
+  <meta property="og:title" content="Articles · Creation Vault" />
+  <meta property="og:image" content="https://www.creationvault.art/assets/img/og-banner.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/article.css?v=20261204a" />
+  <link rel="stylesheet" href="/assets/css/cards.css?v=20261204a" />
+</head>
+<body>
+  <header class="a-bar">
+    <a class="a-brand" href="/" aria-label="Creation Vault, home"><span class="logo-lockup" aria-hidden="true"></span></a>
+    <a class="a-link" href="/" id="homeLink">Home</a>
+  </header>
+  <main class="a-list">
+    <h1 id="listTitle">Articles</h1>
+    <ul class="a-grid" id="grid"></ul>
+    <p class="a-empty" id="empty" hidden>No articles yet.</p>
+  </main>
+  <script src="/assets/js/articles-shared.js?v=20261204a" data-root="/"></script>
+  <script>
+    (async function () {
+      const l = CVArticles.lang();
+      if (l === "id") {
+        document.getElementById("listTitle").textContent = "Artikel";
+        document.getElementById("homeLink").textContent = "Beranda";
+        document.getElementById("empty").textContent = "Belum ada artikel.";
+        document.title = "Artikel · Creation Vault";
+      }
+      const list = await CVArticles.load();
+      const grid = document.getElementById("grid");
+      if (!list.length) return (document.getElementById("empty").hidden = false);
+      list.forEach((a) => {
+        const li = document.createElement("li");
+        li.append(CVArticles.card(a, l));
+        grid.append(li);
+      });
+    })();
+  </script>
+</body>
+</html>

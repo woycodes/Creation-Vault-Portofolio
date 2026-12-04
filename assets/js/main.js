@@ -366,7 +366,7 @@
   );
 
   // Language toggle (ID / EN); English copy lives in data-en attributes
-  function setLang(lang) {
+  function setLang(lang, remember) {
     $$("[data-en]").forEach((el) => {
       if (el.dataset.id === undefined) el.dataset.id = el.innerHTML;
       el.innerHTML = lang === "en" ? el.dataset.en : el.dataset.id;
@@ -378,10 +378,14 @@
     document.documentElement.lang = lang;
     $("#langLabel").textContent = lang.toUpperCase();
     $$("[data-count-to][data-done]").forEach((el) => (el.textContent = fmtCount(+el.dataset.countTo)));
-    store.set("cv-lang", lang);
+    document.dispatchEvent(new CustomEvent("cv-lang", { detail: lang }));
+    // Only a click on the switch is remembered; otherwise the browser language decides each visit.
+    if (remember) store.set("cv-lang", lang);
   }
-  $("#langBtn").addEventListener("click", () => setLang(document.documentElement.lang === "en" ? "id" : "en"));
-  if (store.get("cv-lang") === "en") setLang("en");
+  $("#langBtn").addEventListener("click", () => setLang(document.documentElement.lang === "en" ? "id" : "en", true));
+  // The head script picked the language (saved choice, else Indonesian browsers get ID, everyone else EN).
+  if ((document.documentElement.dataset.lang || "en") === "en") setLang("en");
+  document.documentElement.removeAttribute("data-i18n-pending");
 
   const io = new IntersectionObserver(
     (entries) =>

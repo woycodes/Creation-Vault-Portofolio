@@ -3,6 +3,24 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Language: a saved choice wins; otherwise Indonesian browsers get ID and everyone else EN.
+       The page is hidden for the moment it takes main.js to swap the copy to English. -->
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("cv-lang"); } catch (e) {}
+      var first = (navigator.languages && navigator.languages[0]) || navigator.language || "";
+      var indo = /^(id|in)(-|$)/i.test(first);
+      var lang = saved === "id" || saved === "en" ? saved : indo ? "id" : "en";
+      var root = document.documentElement;
+      root.dataset.lang = lang;
+      if (lang === "en") {
+        root.setAttribute("data-i18n-pending", "");
+        setTimeout(function () { root.removeAttribute("data-i18n-pending"); }, 2000);
+      }
+    })();
+  </script>
+  <style>html[data-i18n-pending] body { visibility: hidden; }</style>
   <title>Creation Vault · Mixing, Mastering, Music Production &amp; Sound Design</title>
   <meta name="description" content="Creation Vault: studio audio untuk mixing &amp; mastering, music production, custom BGM, serta sound design video dan film." />
   <meta name="theme-color" content="#1d2b53" />
@@ -28,7 +46,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Silkscreen&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/style.css?v=20261203a" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261204a" />
+  <link rel="stylesheet" href="assets/css/cards.css?v=20261204a" />
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -62,6 +81,8 @@
         </div>
       </div>
       <a class="nav__link" href="#spotify">Spotify Playlist</a>
+      <!-- Shown by articles-home.js once at least one article is published. -->
+      <a class="nav__link" id="navArticles" href="articles/" hidden data-en="Articles">Artikel</a>
       <!-- Hidden until real prices exist: remove "hidden" here and on #harga together. -->
       <a class="nav__link" href="#harga" hidden data-en="Pricing">Harga</a>
       <a class="nav__link" href="#kontak" data-en="Consultation">Konsultasi</a>
@@ -295,6 +316,21 @@
       </div>
     </section>
 
+    <!-- Articles carousel: stays hidden until articles/index.json lists at least one article. -->
+    <section class="news" id="artikel" hidden aria-roledescription="carousel" aria-label="Articles">
+      <div class="news__head">
+        <h2 data-en="Articles">Artikel</h2>
+        <div class="news__controls">
+          <button class="news__btn" data-dir="-1" aria-label="Previous article"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <button class="news__btn" data-dir="1" aria-label="Next article"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+      <div class="news__viewport">
+        <ul class="news__track" aria-live="off"></ul>
+      </div>
+      <a class="link-text" href="articles/" data-en="See all articles">Lihat semua artikel</a>
+    </section>
+
     <!-- Hidden until there is a real sound design portfolio: remove "hidden" here and on its dropdown link. -->
     <section class="feature feature--wide reveal" id="sound-design" hidden>
       <div class="feature__text">
@@ -375,8 +411,10 @@
     <button class="now__stop" aria-label="Hentikan audio">■</button>
   </div>
 
-  <script src="assets/js/audio.js?v=20261203a" defer></script>
-  <script src="assets/js/nebula.js?v=20261203a" defer></script>
-  <script src="assets/js/main.js?v=20261203a" defer></script>
+  <script src="assets/js/audio.js?v=20261204a" defer></script>
+  <script src="assets/js/nebula.js?v=20261204a" defer></script>
+  <script src="assets/js/main.js?v=20261204a" defer></script>
+  <script src="assets/js/articles-shared.js?v=20261204a" data-root="" defer></script>
+  <script src="assets/js/articles-home.js?v=20261204a" defer></script>
 </body>
 </html>

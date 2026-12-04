@@ -1,16 +1,85 @@
 """Local dev server for the site: static files with HTTP Range support (audio seeking needs it)
-and no caching, so edits show up on reload. Usage: python3 scripts/serve.py [port]"""
+and no caching, so edits show up on reload. Usage: python3 scripts/serve.py [port]
+
+It also backs the dashboard's local mode: /__dev/list and /__dev/commit read and write files
+under articles/ only, and only for requests from this machine. The live site has no such
+endpoints; there the dashboard commits through the GitHub API instead."""
+import base64
+import json
 import os
 import re
 import sys
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlparse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ARTICLES = os.path.join(ROOT, "articles")
+
+
+def safe_article_path(rel):
+    """Resolve a repo-relative path and refuse anything outside articles/."""
+    full = os.path.realpath(os.path.join(ROOT, rel))
+    if not full.startswith(os.path.realpath(ARTICLES) + os.sep):
+        raise ValueError(f"path outside articles/: {rel}")
+    return full
 
 
 class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=ROOT, **kwargs)
+
+    def _local_only(self):
+        if self.client_address[0] not in ("127.0.0.1", "::1"):
+            self.send_error(403)
+            return False
+        return True
+
+    def _json(self, code, data):
+        body = json.dumps(data).encode()
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        url = urlparse(self.path)
+        if url.path == "/__dev/list":
+            if not self._local_only():
+                return
+            prefix = parse_qs(url.query).get("prefix", ["articles/"])[0]
+            files = []
+            for base, _, names in os.walk(ARTICLES):
+                for n in names:
+                    rel = os.path.relpath(os.path.join(base, n), ROOT).replace(os.sep, "/")
+                    if rel.startswith(prefix) and not n.startswith("."):
+                        files.append(rel)
+            return self._json(200, {"files": sorted(files)})
+        return super().do_GET()
+
+    def do_POST(self):
+        if urlparse(self.path).path != "/__dev/commit":
+            return self.send_error(404)
+        if not self._local_only():
+            return
+        try:
+            payload = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))))
+            for change in payload.get("changes", []):
+                full = safe_article_path(change["path"])
+                if change.get("delete"):
+                    if os.path.isfile(full):
+                        os.remove(full)
+                        try:
+                            os.rmdir(os.path.dirname(full))
+                        except OSError:
+                            pass  # folder still has files
+                else:
+                    os.makedirs(os.path.dirname(full), exist_ok=True)
+                    with open(full, "wb") as f:
+                        f.write(base64.b64decode(change["base64"]))
+            return self._json(200, {"ok": True})
+        except Exception as e:  # report to the dashboard instead of dropping the connection
+            return self._json(400, {"ok": False, "error": str(e)})
 
     def end_headers(self):
         self.send_header("Cache-Control", "no-store")

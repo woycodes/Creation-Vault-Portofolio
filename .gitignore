@@ -1,0 +1,13 @@
+# Never publish: the dashboard key material lives here, on this laptop only.
+encryption/
+
+# Local tooling and notes, not part of the site
+.claude/
+anti-slop/
+.DS_Store
+
+# Source masters and reference files (the site serves the web copies in assets/)
+*.wav
+/Pixeled.ttf
+/nebula example.png
+__pycache__/

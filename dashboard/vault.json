@@ -1,0 +1,18 @@
+{
+  "v": 1,
+  "kdf": {
+    "alg": "PBKDF2-SHA256",
+    "iterations": 600000,
+    "salt": "qO0/VHkB9ePu68zfNmwEdA=="
+  },
+  "check": {
+    "iv": "FBwhfdM1jf3REMSc",
+    "ct": "58TNwOgKREjSFGDn73+IUTw2piEioypwinxlSwrIrKnp"
+  },
+  "token": null,
+  "repo": {
+    "owner": "woycodes",
+    "repo": "Creation-Vault-Portofolio",
+    "branch": "main"
+  }
+}

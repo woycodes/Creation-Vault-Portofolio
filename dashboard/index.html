@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Hidden admin page: not linked anywhere and kept out of search results. -->
+  <meta name="robots" content="noindex, nofollow, noarchive" />
+  <title>Dashboard · Creation Vault</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/img/mark.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/article.css?v=20261204a" />
+  <link rel="stylesheet" href="dashboard.css?v=20261204a" />
+</head>
+<body>
+  <!-- Keyword gate -->
+  <main class="gate" id="gate">
+    <form class="gate__card" id="gateForm" novalidate>
+      <span class="logo-lockup" role="img" aria-label="Creation Vault"></span>
+      <h1>Dashboard artikel</h1>
+      <label for="keyword">Kata kunci</label>
+      <input id="keyword" type="password" autocomplete="current-password" required />
+      <button type="submit" class="d-btn" id="gateBtn">Buka dashboard</button>
+      <p class="gate__msg" id="gateMsg" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+
+  <!-- Dashboard -->
+  <div class="app" id="app" hidden>
+    <header class="topbar">
+      <a href="/" aria-label="Creation Vault, beranda"><span class="logo-lockup" aria-hidden="true"></span></a>
+      <h1>Artikel</h1>
+      <span class="mode" id="mode"></span>
+      <button class="d-btn d-btn--ghost" id="lockBtn">Kunci</button>
+    </header>
+    <p class="banner" id="banner" hidden></p>
+
+    <div class="layout">
+      <aside class="side" aria-label="Daftar artikel">
+        <div class="side__actions">
+          <button class="d-btn" id="newBtn">Artikel baru</button>
+          <button class="d-btn d-btn--ghost" id="uploadBtn">Upload .docx</button>
+          <input id="uploadInput" type="file" accept=".docx,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword" hidden />
+        </div>
+        <p class="side__msg" id="listMsg" role="status" aria-live="polite"></p>
+        <ul class="list" id="list"></ul>
+      </aside>
+
+      <main class="editor" aria-label="Editor artikel">
+        <div class="fields">
+          <label class="field field--wide">
+            <span>Judul</span>
+            <input id="fTitle" type="text" maxlength="160" />
+          </label>
+          <label class="field">
+            <span>Alamat (slug)</span>
+            <span class="slug"><span class="slug__pre">/articles/</span><input id="fSlug" type="text" maxlength="80" spellcheck="false" /></span>
+          </label>
+          <label class="field">
+            <span>Bahasa artikel</span>
+            <select id="fLang">
+              <option value="id">Indonesia</option>
+              <option value="en">English</option>
+            </select>
+          </label>
+          <label class="field field--wide">
+            <span>Ringkasan (tampil di kartu preview)</span>
+            <textarea id="fExcerpt" rows="2" maxlength="300"></textarea>
+          </label>
+          <div class="field field--wide cover">
+            <span>Gambar sampul</span>
+            <div class="cover__row">
+              <div class="cover__img" id="coverPreview" aria-hidden="true"></div>
+              <button class="d-btn d-btn--ghost" id="coverBtn" type="button">Pilih gambar</button>
+              <button class="d-btn d-btn--ghost" id="coverRemove" type="button" hidden>Hapus</button>
+              <input id="coverInput" type="file" accept="image/*" hidden />
+            </div>
+          </div>
+        </div>
+
+        <div class="toolbar" role="toolbar" aria-label="Format teks">
+          <button data-block="p" title="Paragraf">P</button>
+          <button data-block="h2" title="Judul bagian">H2</button>
+          <button data-block="h3" title="Sub judul">H3</button>
+          <span class="sep" aria-hidden="true"></span>
+          <button data-cmd="bold" title="Tebal" aria-label="Tebal"><b>B</b></button>
+          <button data-cmd="italic" title="Miring" aria-label="Miring"><i>I</i></button>
+          <button data-cmd="underline" title="Garis bawah" aria-label="Garis bawah"><u>U</u></button>
+          <span class="sep" aria-hidden="true"></span>
+          <button data-cmd="insertUnorderedList" title="Daftar poin">• Poin</button>
+          <button data-cmd="insertOrderedList" title="Daftar nomor">1. Nomor</button>
+          <button data-block="blockquote" title="Kutipan">Kutipan</button>
+          <span class="sep" aria-hidden="true"></span>
+          <button data-act="link" title="Tautan">Tautan</button>
+          <button data-act="image" title="Sisipkan gambar">Gambar</button>
+          <button data-act="button" title="Sisipkan tombol dengan link" class="tb-accent">+ Tombol</button>
+          <button data-cmd="insertHorizontalRule" title="Garis pemisah">Garis</button>
+          <span class="sep" aria-hidden="true"></span>
+          <button data-cmd="undo" title="Batalkan">Undo</button>
+          <button data-cmd="redo" title="Ulangi">Redo</button>
+          <button data-cmd="removeFormat" title="Hapus format">Bersihkan</button>
+          <input id="imageInput" type="file" accept="image/*" hidden />
+        </div>
+
+        <div class="paper-wrap">
+          <div class="paper a-body" id="doc" contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Isi artikel"></div>
+        </div>
+
+        <div class="actions">
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+          <button class="d-btn d-btn--ghost" id="dlBtn" type="button">Download .docx</button>
+          <button class="d-btn d-btn--ghost" id="viewBtn" type="button" hidden>Lihat di web</button>
+          <button class="d-btn" id="publishBtn" type="button">Publikasikan</button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Button inside the article: label + link -->
+  <dialog class="dlg" id="btnDialog">
+    <form method="dialog" id="btnForm">
+      <h2 id="btnDialogTitle">Tombol</h2>
+      <label class="field"><span>Teks tombol</span><input id="bLabel" type="text" maxlength="60" /></label>
+      <label class="field"><span>Link tujuan</span><input id="bUrl" type="url" placeholder="https://" /></label>
+      <label class="check"><input id="bNewTab" type="checkbox" checked /> Buka di tab baru</label>
+      <p class="dlg__msg" id="bMsg" role="status"></p>
+      <div class="dlg__actions">
+        <button class="d-btn d-btn--ghost" value="remove" id="bRemove" type="button">Hapus tombol</button>
+        <button class="d-btn d-btn--ghost" value="cancel" type="button" id="bCancel">Batal</button>
+        <button class="d-btn" value="save" id="bSave" type="submit">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Confirm -->
+  <dialog class="dlg" id="confirmDialog">
+    <form method="dialog">
+      <h2 id="cTitle">Yakin?</h2>
+      <p id="cText"></p>
+      <div class="dlg__actions">
+        <button class="d-btn d-btn--ghost" value="no">Batal</button>
+        <button class="d-btn d-btn--danger" value="yes" id="cYes">Hapus</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script type="module" src="dashboard.js?v=20261204a"></script>
+</body>
+</html>
