@@ -2,7 +2,7 @@
 and no caching, so edits show up on reload. Usage: python3 scripts/serve.py [port]
 
 It also backs the dashboard's local mode: /__dev/list and /__dev/commit read and write files
-under articles/ only, and only for requests from this machine. The live site has no such
+under articles/ and drafts/ only, and only for requests from this machine. The live site has no such
 endpoints; there the dashboard commits through the GitHub API instead."""
 import base64
 import json
@@ -13,14 +13,14 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ARTICLES = os.path.join(ROOT, "articles")
+WRITABLE = [os.path.realpath(os.path.join(ROOT, d)) for d in ("articles", "drafts")]
 
 
 def safe_article_path(rel):
-    """Resolve a repo-relative path and refuse anything outside articles/."""
+    """Resolve a repo-relative path and refuse anything outside articles/ and drafts/."""
     full = os.path.realpath(os.path.join(ROOT, rel))
-    if not full.startswith(os.path.realpath(ARTICLES) + os.sep):
-        raise ValueError(f"path outside articles/: {rel}")
+    if not any(full.startswith(d + os.sep) for d in WRITABLE):
+        raise ValueError(f"path outside articles/ and drafts/: {rel}")
     return full
 
 
@@ -49,11 +49,12 @@ class Handler(SimpleHTTPRequestHandler):
                 return
             prefix = parse_qs(url.query).get("prefix", ["articles/"])[0]
             files = []
-            for base, _, names in os.walk(ARTICLES):
-                for n in names:
-                    rel = os.path.relpath(os.path.join(base, n), ROOT).replace(os.sep, "/")
-                    if rel.startswith(prefix) and not n.startswith("."):
-                        files.append(rel)
+            for top in WRITABLE:
+                for base, _, names in os.walk(top):
+                    for n in names:
+                        rel = os.path.relpath(os.path.join(base, n), ROOT).replace(os.sep, "/")
+                        if rel.startswith(prefix) and not n.startswith("."):
+                            files.append(rel)
             return self._json(200, {"files": sorted(files)})
         return super().do_GET()
 

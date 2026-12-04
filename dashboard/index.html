@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/css/article.css?v=20261204b" />
-  <link rel="stylesheet" href="dashboard.css?v=20261204b" />
+  <link rel="stylesheet" href="/assets/css/article.css?v=20261204c" />
+  <link rel="stylesheet" href="dashboard.css?v=20261204c" />
 </head>
 <body>
   <!-- Keyword gate -->
@@ -32,19 +32,28 @@
       <a href="/" aria-label="Creation Vault, beranda"><span class="logo-lockup" aria-hidden="true"></span></a>
       <h1>Artikel</h1>
       <span class="mode" id="mode"></span>
-      <button class="d-btn d-btn--ghost" id="lockBtn">Kunci</button>
+      <button class="d-btn d-btn--ghost d-btn--sm" id="listToggle" type="button" aria-controls="side" aria-expanded="true">Tutup daftar</button>
+      <button class="d-btn d-btn--ghost d-btn--sm" id="lockBtn" type="button">Kunci</button>
     </header>
     <p class="banner" id="banner" hidden></p>
 
     <div class="layout">
-      <aside class="side" aria-label="Daftar artikel">
+      <aside class="side" id="side" aria-label="Daftar artikel">
         <div class="side__actions">
-          <button class="d-btn" id="newBtn">Artikel baru</button>
-          <button class="d-btn d-btn--ghost" id="uploadBtn">Upload .docx</button>
+          <button class="d-btn" id="newBtn" type="button">Artikel baru</button>
+          <button class="d-btn d-btn--ghost" id="uploadBtn" type="button">Upload .docx</button>
           <input id="uploadInput" type="file" accept=".docx,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/msword" hidden />
         </div>
-        <p class="side__msg" id="listMsg" role="status" aria-live="polite"></p>
-        <ul class="list" id="list"></ul>
+        <section class="group" aria-labelledby="draftHead">
+          <h2 class="group__title" id="draftHead">Draft <span class="group__count" id="draftCount"></span></h2>
+          <p class="side__msg" id="draftMsg" role="status" aria-live="polite"></p>
+          <ul class="list" id="draftList"></ul>
+        </section>
+        <section class="group" aria-labelledby="pubHead">
+          <h2 class="group__title" id="pubHead">Sudah terbit</h2>
+          <p class="side__msg" id="listMsg" role="status" aria-live="polite"></p>
+          <ul class="list" id="list"></ul>
+        </section>
       </aside>
 
       <main class="editor" aria-label="Editor artikel">
@@ -79,6 +88,12 @@
           </div>
         </div>
 
+        <div class="doc-tools">
+          <button class="d-btn d-btn--ghost d-btn--sm" id="previewBtn" type="button">Pratinjau</button>
+          <button class="d-btn d-btn--ghost d-btn--sm" id="dlBtn" type="button">Download .docx</button>
+          <button class="d-btn d-btn--ghost d-btn--sm" id="viewBtn" type="button" hidden>Lihat di web</button>
+        </div>
+
         <div class="toolbar" role="toolbar" aria-label="Format teks">
           <button data-block="p" title="Paragraf">P</button>
           <button data-block="h2" title="Judul bagian">H2</button>
@@ -109,10 +124,14 @@
         </div>
 
         <div class="actions">
-          <p class="status" id="status" role="status" aria-live="polite"></p>
-          <button class="d-btn d-btn--ghost" id="dlBtn" type="button">Download .docx</button>
-          <button class="d-btn d-btn--ghost" id="viewBtn" type="button" hidden>Lihat di web</button>
-          <button class="d-btn" id="publishBtn" type="button">Publikasikan</button>
+          <div class="actions__text">
+            <p class="status" id="status" role="status" aria-live="polite"></p>
+            <p class="save-state" id="saveState" aria-live="polite"></p>
+          </div>
+          <div class="actions__buttons">
+            <button class="d-btn d-btn--ghost" id="draftBtn" type="button">Simpan draft</button>
+            <button class="d-btn" id="publishBtn" type="button">Publikasikan</button>
+          </div>
         </div>
       </main>
     </div>
@@ -214,6 +233,6 @@
     </form>
   </dialog>
 
-  <script type="module" src="dashboard.js?v=20261204b"></script>
+  <script type="module" src="dashboard.js?v=20261204c"></script>
 </body>
 </html>

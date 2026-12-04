@@ -71,7 +71,7 @@ async function deriveKey(keyword) {
     base,
     { name: "AES-GCM", length: 256 },
     false,
-    ["decrypt"]
+    ["encrypt", "decrypt"]
   );
 }
 async function openBox(key, box) {
@@ -82,7 +82,7 @@ async function openBox(key, box) {
 /* ---------- storage ---------- */
 // Local: files in this folder via the dev server. Read-only: the live site's files (no token).
 const LocalStore = {
-  label: "Mode lokal: tersimpan ke folder project",
+  label: "Lokal",
   canWrite: true,
   async read(path) {
     const r = await fetch("/" + path, { cache: "no-store" });
@@ -132,7 +132,7 @@ function GitHubStore(token, repo) {
     return accept.includes("raw") ? r.text() : r.status === 204 ? null : r.json();
   }
   return {
-    label: `Live: publish ke ${repo.owner}/${repo.repo}`,
+    label: "Live",
     canWrite: true,
     read: (path) => api(`/contents/${enc(path)}?ref=${repo.branch}`, {}, "application/vnd.github.raw+json"),
     async list(prefix) {
@@ -238,6 +238,7 @@ function setEditor(a) {
   $("#viewBtn").hidden = !(current && current.originalSlug);
   dirty = false;
   renderList();
+  renderDrafts();
 }
 
 function readEditor() {
@@ -259,15 +260,13 @@ function setCover(src) {
   $("#coverRemove").hidden = !src;
 }
 
-function confirmLeave() {
-  return !dirty || window.confirm("Ada perubahan yang belum dipublikasikan. Tinggalkan?");
-}
-
-function newArticle(prefill = {}) {
-  if (!confirmLeave()) return;
+async function newArticle(prefill = {}) {
+  await flushEditor();
   current = null;
+  draftId = null;
+  setSaveState("");
   setEditor({ lang: "id", ...prefill });
-  if (prefill.html || prefill.title) dirty = true;
+  if (prefill.html || prefill.title) markDirty();
   setStatus(prefill.title ? "Draft baru dari file. Periksa lalu publikasikan." : "Artikel baru.");
   $("#fTitle").focus();
 }
@@ -320,14 +319,7 @@ function renderList() {
     d.textContent = fmtDate(a.date) + " · /" + a.slug;
     const actions = document.createElement("div");
     actions.className = "item__actions";
-    const mk = (label, fn, cls = "d-btn d-btn--ghost d-btn--sm") => {
-      const b = document.createElement("button");
-      b.className = cls;
-      b.type = "button";
-      b.textContent = label;
-      b.addEventListener("click", fn);
-      return b;
-    };
+    const mk = listButton;
     actions.append(
       mk("Edit", () => openArticle(a.slug)),
       mk("Download .docx", () => downloadSaved(a.slug)),
@@ -346,16 +338,337 @@ async function fetchArticle(slug) {
 }
 
 async function openArticle(slug) {
-  if (!confirmLeave()) return;
+  await flushEditor();
   setStatus("Membuka artikel…");
   try {
     const a = await fetchArticle(slug);
     current = { originalSlug: a.slug, date: a.date };
+    draftId = null;
     setEditor(a);
-    setStatus("Mengedit: " + a.title);
+    setSaveState("");
+    const pending = drafts.find((m) => m.baseSlug === a.slug);
+    setStatus(pending ? `Mengedit: ${a.title}. Ada draft revisi yang belum terbit untuk artikel ini di daftar Draft.` : "Mengedit: " + a.title);
+    collapseListOnPhone();
   } catch (e) {
     setStatus(e.message, "error");
   }
+}
+
+/* ---------- drafts ---------- */
+// Drafts never go public. On the server (a public repo) they are encrypted with the same key
+// the keyword unlocks, and every edit is also kept on this device, so a dropped connection or
+// a closed tab loses nothing. Autosave stays on the device; "Simpan draft" sends it to the server.
+let cryptoKey = null;
+let draftId = null;
+let drafts = [];
+let remoteIndex = [];
+let remoteError = "";
+let autosaveTimer = null;
+
+const newDraftId = () => "d" + Date.now().toString(36) + rand();
+const hasContent = (d) => Boolean(d.title || d.excerpt || d.cover || (d.html && d.html.replace(/<[^>]+>/g, "").trim()) || /<img/i.test(d.html || ""));
+const metaOf = (d) => ({ id: d.id, title: d.title, slug: d.slug, baseSlug: d.baseSlug || null, savedAt: d.savedAt });
+const fmtTime = (iso) => new Date(iso).toLocaleString("id-ID", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+
+async function seal(text) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, cryptoKey, new TextEncoder().encode(text));
+  return { iv: bytesToB64(iv), ct: bytesToB64(new Uint8Array(ct)) };
+}
+const unseal = async (box) => JSON.parse(await openBox(cryptoKey, box));
+
+// This device: IndexedDB, because drafts with images outgrow localStorage. Records stay encrypted.
+let dbPromise = null;
+function idb() {
+  dbPromise ||= new Promise((resolve, reject) => {
+    const r = indexedDB.open("cv-dashboard", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("drafts", { keyPath: "id" });
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => reject(r.error);
+  });
+  return dbPromise;
+}
+async function idbDo(mode, fn) {
+  const db = await idb();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction("drafts", mode);
+    const req = fn(tx.objectStore("drafts"));
+    tx.oncomplete = () => resolve(req.result);
+    tx.onerror = () => reject(tx.error);
+  });
+}
+const localGet = (id) => idbDo("readonly", (s) => s.get(id));
+const localAll = () => idbDo("readonly", (s) => s.getAll());
+const localPut = (rec) => idbDo("readwrite", (s) => s.put(rec));
+const localDel = (id) => idbDo("readwrite", (s) => s.delete(id));
+
+function draftFromEditor() {
+  return { ...readEditor(), id: draftId, baseSlug: (current && current.originalSlug) || null, baseDate: (current && current.date) || null, savedAt: new Date().toISOString() };
+}
+
+async function saveLocal(d, flags = {}) {
+  const prev = await localGet(d.id);
+  await localPut({ id: d.id, savedAt: d.savedAt, synced: false, pending: Boolean(prev && prev.pending), ...flags, box: await seal(JSON.stringify(d)) });
+}
+
+function setSaveState(text) {
+  $("#saveState").textContent = text;
+}
+
+function markDirty() {
+  dirty = true;
+  clearTimeout(autosaveTimer);
+  autosaveTimer = setTimeout(autosave, 1200);
+}
+
+// Saves what is in the editor to this device. The snapshot is taken synchronously, so it is
+// safe to call right before the editor is replaced.
+function autosave() {
+  clearTimeout(autosaveTimer);
+  autosaveTimer = null;
+  if (!dirty || !cryptoKey) return Promise.resolve();
+  const d = draftFromEditor();
+  if (!hasContent(d)) return Promise.resolve();
+  if (!draftId) draftId = newDraftId();
+  d.id = draftId;
+  dirty = false;
+  return saveLocal(d)
+    .then(() => {
+      if (draftId === d.id) setSaveState("Tersimpan di perangkat ini · " + fmtTime(d.savedAt));
+      return refreshDrafts();
+    })
+    .catch((e) => {
+      dirty = true;
+      setSaveState("Gagal menyimpan di perangkat: " + e.message);
+    });
+}
+
+async function readRemoteIndex() {
+  const raw = await store.read("drafts/index.json");
+  return raw ? unseal(JSON.parse(raw).box) : [];
+}
+async function indexChange(list) {
+  return { path: "drafts/index.json", base64: textToB64(JSON.stringify({ v: 1, box: await seal(JSON.stringify(list)) }) + "\n") };
+}
+
+async function sendDraft(d) {
+  const list = (await readRemoteIndex()).filter((m) => m.id !== d.id).concat(metaOf(d));
+  // The commit message names only the random id: titles stay private in a public repo.
+  await store.commit(
+    [{ path: `drafts/${d.id}.json`, base64: textToB64(JSON.stringify(await seal(JSON.stringify(d))) + "\n") }, await indexChange(list)],
+    `Save draft ${d.id}`
+  );
+  remoteIndex = list;
+  const rec = await localGet(d.id);
+  if (rec && rec.savedAt === d.savedAt) await localPut({ ...rec, synced: true, pending: false });
+}
+
+async function saveDraft() {
+  clearTimeout(autosaveTimer);
+  const d = draftFromEditor();
+  if (!hasContent(d)) return setStatus("Draft masih kosong.", "error");
+  if (!draftId) draftId = newDraftId();
+  d.id = draftId;
+  const btn = $("#draftBtn");
+  btn.disabled = true;
+  setStatus("Menyimpan draft…");
+  try {
+    await saveLocal(d, { pending: true });
+    dirty = false;
+    if (!store.canWrite) {
+      setSaveState("Tersimpan di perangkat ini · " + fmtTime(d.savedAt));
+      setStatus("Draft tersimpan di perangkat ini. Penyimpanan ke server belum aktif (token belum dipasang).", "ok");
+      return;
+    }
+    try {
+      await sendDraft(d);
+      setSaveState("Tersimpan di server · " + fmtTime(d.savedAt));
+      setStatus("Draft tersimpan di server, bisa dibuka dari perangkat lain. Belum tampil di website.", "ok");
+    } catch (e) {
+      setSaveState("Tersimpan di perangkat ini · " + fmtTime(d.savedAt));
+      setStatus(
+        navigator.onLine
+          ? "Draft aman di perangkat ini, tapi gagal dikirim ke server: " + e.message
+          : "Tidak ada internet. Draft aman di perangkat ini dan dikirim otomatis begitu online lagi.",
+        "error"
+      );
+    }
+  } catch (e) {
+    setStatus("Gagal menyimpan draft: " + e.message, "error");
+  } finally {
+    btn.disabled = false;
+    refreshDrafts();
+  }
+}
+
+// Sends drafts whose "Simpan draft" didn't reach the server (offline at the time).
+async function syncPending() {
+  if (!store || !store.canWrite || !cryptoKey || !navigator.onLine) return;
+  let sent = 0;
+  for (const rec of await localAll()) {
+    if (!rec.pending || rec.synced) continue;
+    try {
+      await sendDraft(await unseal(rec.box));
+      sent++;
+    } catch {}
+  }
+  if (sent) {
+    setStatus(sent === 1 ? "Draft yang tertunda sudah terkirim ke server." : `${sent} draft yang tertunda sudah terkirim ke server.`, "ok");
+    refreshDrafts();
+  }
+}
+
+async function refreshDrafts({ remote = false } = {}) {
+  if (remote) {
+    try {
+      remoteIndex = await readRemoteIndex();
+      remoteError = "";
+    } catch (e) {
+      remoteError = navigator.onLine ? "Draft di server gagal dimuat." : "Offline: hanya draft di perangkat ini yang tampil.";
+    }
+  }
+  const byId = new Map(remoteIndex.map((m) => [m.id, { ...m, remote: true, local: false, unsent: false }]));
+  for (const rec of await localAll().catch(() => [])) {
+    let d;
+    try { d = await unseal(rec.box); } catch { continue; } // made under an older keyword
+    const prev = byId.get(rec.id);
+    if (prev && prev.savedAt > d.savedAt) {
+      prev.local = true;
+      continue;
+    }
+    byId.set(rec.id, { ...metaOf(d), remote: Boolean(prev), local: true, unsent: !rec.synced });
+  }
+  drafts = [...byId.values()].sort((a, b) => (b.savedAt || "").localeCompare(a.savedAt || ""));
+  renderDrafts();
+}
+
+function renderDrafts() {
+  const ul = $("#draftList");
+  ul.replaceChildren();
+  $("#draftCount").textContent = drafts.length ? `(${drafts.length})` : "";
+  $("#draftMsg").textContent = remoteError || (drafts.length ? "" : "Belum ada draft. Draft tersimpan otomatis begitu Anda mulai menulis.");
+  for (const m of drafts) {
+    const li = document.createElement("li");
+    li.className = "item item--draft" + (m.id === draftId ? " is-active" : "");
+    const t = document.createElement("p");
+    t.className = "item__title";
+    t.textContent = m.title || "Tanpa judul";
+    const d = document.createElement("p");
+    d.className = "item__date";
+    d.textContent = "Disimpan " + fmtTime(m.savedAt) + (m.baseSlug ? ` · revisi /${m.baseSlug}` : "");
+    li.append(t, d);
+    if (m.unsent || !m.remote) {
+      const s = document.createElement("p");
+      s.className = "item__state";
+      s.textContent = m.remote ? "Perubahan terbaru belum dikirim ke server" : "Hanya di perangkat ini";
+      li.append(s);
+    }
+    const actions = document.createElement("div");
+    actions.className = "item__actions";
+    actions.append(listButton("Buka", () => openDraft(m.id)), listButton("Hapus", () => removeDraft(m), "d-btn d-btn--danger d-btn--sm"));
+    li.append(actions);
+    ul.append(li);
+  }
+}
+
+async function openDraft(id) {
+  if (id === draftId) return collapseListOnPhone();
+  await flushEditor();
+  setStatus("Membuka draft…");
+  try {
+    const rec = await localGet(id);
+    let d = rec ? await unseal(rec.box) : null;
+    const meta = remoteIndex.find((m) => m.id === id);
+    if (meta && (!d || meta.savedAt > d.savedAt)) {
+      const raw = await store.read(`drafts/${id}.json`);
+      if (!raw) throw new Error("File draft tidak ditemukan di server.");
+      d = await unseal(JSON.parse(raw));
+    }
+    if (!d) throw new Error("Draft tidak ditemukan.");
+    draftId = id;
+    current = d.baseSlug ? { originalSlug: d.baseSlug, date: d.baseDate } : null;
+    setEditor(d);
+    setSaveState((meta && meta.savedAt >= d.savedAt ? "Tersimpan di server · " : "Tersimpan di perangkat ini · ") + fmtTime(d.savedAt));
+    setStatus("Draft: " + (d.title || "Tanpa judul") + (d.baseSlug ? ` (revisi artikel /${d.baseSlug}/)` : ""));
+    collapseListOnPhone();
+  } catch (e) {
+    setStatus("Draft gagal dibuka: " + e.message, "error");
+  }
+}
+
+async function removeDraft(m) {
+  if (!(await ask("Hapus draft?", `Draft "${m.title || "Tanpa judul"}" akan dihapus dari perangkat ini${m.remote ? " dan dari server" : ""}. Artikel yang sudah terbit tidak ikut terhapus.`))) return;
+  try {
+    if (m.remote) {
+      const list = (await readRemoteIndex()).filter((x) => x.id !== m.id);
+      await store.commit([{ path: `drafts/${m.id}.json`, delete: true }, await indexChange(list)], `Delete draft ${m.id}`);
+      remoteIndex = list;
+    }
+    await localDel(m.id);
+    if (draftId === m.id) {
+      draftId = null;
+      setSaveState("");
+    }
+    setStatus("Draft dihapus.", "ok");
+  } catch (e) {
+    setStatus("Gagal menghapus draft: " + e.message, "error");
+  }
+  refreshDrafts();
+}
+
+// Changes that go into the publish commit so a published draft disappears from the list.
+async function draftCleanupChanges(id) {
+  if (!id) return [];
+  const list = await readRemoteIndex().catch(() => remoteIndex);
+  if (!list.some((m) => m.id === id)) return [];
+  return [{ path: `drafts/${id}.json`, delete: true }, await indexChange(list.filter((m) => m.id !== id))];
+}
+
+// Before the editor shows something else, keep what's in it as a draft on this device.
+async function flushEditor() {
+  if (dirty) await autosave();
+}
+
+/* ---------- preview ---------- */
+function previewArticle() {
+  const a = readEditor();
+  if (!a.title && !a.html) return setStatus("Belum ada isi untuk dipratinjau.", "error");
+  const page = renderArticlePage({ ...a, date: (current && current.date) || new Date().toISOString() })
+    .replace("<head>", `<head>\n  <base href="${location.origin}/" />`)
+    .replace("<body>", '<body>\n  <p style="margin:0;padding:10px 16px;background:#ffccaa;color:#1d2b53;font:600 14px/1.4 sans-serif;text-align:center">Pratinjau draft. Halaman ini belum terbit.</p>');
+  const url = URL.createObjectURL(new Blob([page], { type: "text/html" }));
+  window.open(url, "_blank");
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+/* ---------- list panel ---------- */
+const PHONE = window.matchMedia("(max-width: 960px)");
+
+function setListOpen(open, remember = true) {
+  const side = $("#side");
+  const btn = $("#listToggle");
+  side.hidden = !open;
+  document.querySelector(".layout").classList.toggle("is-list-hidden", !open);
+  btn.setAttribute("aria-expanded", String(open));
+  btn.textContent = open ? "Tutup daftar" : "Buka daftar";
+  if (remember && !PHONE.matches) {
+    try { localStorage.setItem("cv-dash-list", open ? "open" : "closed"); } catch {}
+  }
+}
+
+function collapseListOnPhone() {
+  if (!PHONE.matches) return;
+  setListOpen(false, false);
+  $(".editor").scrollIntoView({ block: "start" });
+}
+
+function listButton(label, fn, cls = "d-btn d-btn--ghost d-btn--sm") {
+  const b = document.createElement("button");
+  b.className = cls;
+  b.type = "button";
+  b.textContent = label;
+  b.addEventListener("click", fn);
+  return b;
 }
 
 /* ---------- published page ---------- */
@@ -469,11 +782,21 @@ async function publish() {
     const next = articles.filter((x) => x.slug !== a.slug && x.slug !== oldSlug).concat(entry).sort((x, y) => (y.date || "").localeCompare(x.date || ""));
     changes.push({ path: "articles/index.json", base64: textToB64(JSON.stringify({ articles: next }, null, 2) + "\n") });
 
+    const publishedDraft = draftId;
+    changes.push(...(await draftCleanupChanges(publishedDraft)));
+
     setStatus("Mempublikasikan…");
     await store.commit(changes, `${oldSlug ? "Update" : "Publish"} article: ${article.title}`);
     articles = next;
     current = { originalSlug: article.slug, date: article.date };
+    if (publishedDraft) {
+      await localDel(publishedDraft).catch(() => {});
+      remoteIndex = remoteIndex.filter((m) => m.id !== publishedDraft);
+      draftId = null;
+    }
     setEditor(article);
+    setSaveState("");
+    refreshDrafts();
     $("#listMsg").textContent = `${articles.length} artikel`;
     setStatus(
       IS_LOCAL ? `Tersimpan di folder lokal: /articles/${article.slug}/` : `Terpublikasi. Live di /articles/${article.slug}/ dalam sekitar 1 menit.`,
@@ -506,8 +829,10 @@ async function removeArticle(a) {
     articles = next;
     if (current && current.originalSlug === a.slug) {
       current = null;
+      draftId = null;
       dirty = false;
       setEditor({ lang: "id" });
+      setSaveState("");
     }
     renderList();
     $("#listMsg").textContent = articles.length ? `${articles.length} artikel` : "Belum ada artikel.";
@@ -701,7 +1026,7 @@ function saveButton() {
     if (host) host.after(row);
     else doc.append(row);
   }
-  dirty = true;
+  markDirty();
   $("#btnDialog").close();
 }
 
@@ -756,7 +1081,7 @@ async function insertImageAt(src) {
   const host = block && block.closest && doc.contains(block) && block.closest("#doc > *");
   if (host) host.after(p);
   else doc.append(p);
-  dirty = true;
+  markDirty();
   return img;
 }
 
@@ -805,7 +1130,7 @@ function applyWidth(pct) {
   if (pct >= 100) editingImg.removeAttribute("style");
   else editingImg.setAttribute("style", `width: ${pct}%`);
   setWidthUi(pct);
-  dirty = true;
+  markDirty();
 }
 
 function openImageEdit(img) {
@@ -917,7 +1242,7 @@ async function applyCrop() {
   editingImg.width = d.w;
   editingImg.height = d.h;
   $("#ePreview").src = out;
-  dirty = true;
+  markDirty();
   $("#cropDialog").close();
   $("#eMsg").textContent = "";
   $("#eCrop").focus();
@@ -935,14 +1260,14 @@ function wireImageTools() {
   document.querySelectorAll("#imgEditDialog [data-w]").forEach((b) => b.addEventListener("click", () => applyWidth(+b.dataset.w)));
   $("#eAlt").addEventListener("input", (e) => {
     if (editingImg) editingImg.alt = e.target.value.trim();
-    dirty = true;
+    markDirty();
   });
   $("#eRemove").addEventListener("click", () => {
     if (editingImg) {
       const p = editingImg.parentElement;
       editingImg.remove();
       if (p && p !== doc && !p.textContent.trim() && !p.querySelector("img, a")) p.remove();
-      dirty = true;
+      markDirty();
     }
     $("#imgEditDialog").close();
   });
@@ -988,14 +1313,14 @@ function wireImageTools() {
 
 /* ---------- wiring ---------- */
 function wireEditor() {
-  doc.addEventListener("input", () => (dirty = true));
-  ["#fTitle", "#fExcerpt", "#fLang"].forEach((s) => $(s).addEventListener("input", () => (dirty = true)));
+  doc.addEventListener("input", () => (markDirty()));
+  ["#fTitle", "#fExcerpt", "#fLang"].forEach((s) => $(s).addEventListener("input", () => (markDirty())));
   $("#fTitle").addEventListener("input", () => {
     if (!$("#fSlug").dataset.touched) $("#fSlug").value = slugify($("#fTitle").value);
   });
   $("#fSlug").addEventListener("input", () => {
     $("#fSlug").dataset.touched = "1";
-    dirty = true;
+    markDirty();
   });
   $("#fSlug").addEventListener("blur", () => ($("#fSlug").value = slugify($("#fSlug").value)));
 
@@ -1035,7 +1360,7 @@ function wireEditor() {
       else setStatus("Klik gambar di dokumen dulu, atau taruh kursor tepat di sebelahnya.", "error");
     }
     if (b.dataset.act === "button") openButtonDialog(null);
-    dirty = true;
+    markDirty();
   });
   $("#imageInput").addEventListener("change", async (e) => {
     const f = e.target.files[0];
@@ -1052,11 +1377,11 @@ function wireEditor() {
     e.target.value = "";
     if (!f) return;
     setCover(await shrinkImage(f));
-    dirty = true;
+    markDirty();
   });
   $("#coverRemove").addEventListener("click", () => {
     setCover("");
-    dirty = true;
+    markDirty();
   });
 
   $("#btnForm").addEventListener("submit", (e) => {
@@ -1068,7 +1393,7 @@ function wireEditor() {
     if (editingBtn) {
       const row = editingBtn.closest(".article-btn-row");
       (row || editingBtn).remove();
-      dirty = true;
+      markDirty();
     }
     $("#btnDialog").close();
   });
@@ -1093,14 +1418,22 @@ function wireEditor() {
   });
   $("#viewBtn").addEventListener("click", () => current && window.open(`/articles/${current.originalSlug}/`, "_blank", "noopener"));
   $("#publishBtn").addEventListener("click", publish);
-  $("#lockBtn").addEventListener("click", () => {
-    if (confirmLeave()) {
-      dirty = false;
-      location.reload();
-    }
+  $("#lockBtn").addEventListener("click", async () => {
+    await flushEditor();
+    location.reload();
+  });
+  $("#draftBtn").addEventListener("click", saveDraft);
+  $("#previewBtn").addEventListener("click", previewArticle);
+  $("#listToggle").addEventListener("click", () => setListOpen($("#side").hidden));
+  window.addEventListener("online", syncPending);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) flushEditor();
   });
   window.addEventListener("beforeunload", (e) => {
-    if (dirty) e.preventDefault();
+    if (dirty) {
+      autosave();
+      e.preventDefault();
+    }
   });
 }
 
@@ -1108,7 +1441,7 @@ async function start(token) {
   if (IS_LOCAL) store = LocalStore;
   else if (token) store = GitHubStore(token, vault.repo);
   else store = ReadOnlyStore;
-  $("#mode").textContent = store.label;
+  $("#mode").textContent = "Mode: " + store.label;
   if (!IS_LOCAL && !token) {
     const b = $("#banner");
     b.hidden = false;
@@ -1118,8 +1451,12 @@ async function start(token) {
   $("#gate").hidden = true;
   $("#app").hidden = false;
   wireEditor();
+  let listPref = null;
+  try { listPref = localStorage.getItem("cv-dash-list"); } catch {}
+  setListOpen(PHONE.matches ? false : listPref !== "closed", false);
   setEditor({ lang: "id" });
-  await loadList();
+  await Promise.all([loadList(), refreshDrafts({ remote: true })]);
+  syncPending();
 }
 
 $("#gateForm").addEventListener("submit", async (e) => {
@@ -1144,6 +1481,7 @@ $("#gateForm").addEventListener("submit", async (e) => {
       return;
     }
     const token = vault.token ? await openBox(key, vault.token) : null;
+    cryptoKey = key;
     $("#keyword").value = "";
     await start(token);
   } catch (err) {
