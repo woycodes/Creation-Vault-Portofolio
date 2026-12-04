@@ -164,10 +164,15 @@ const ALLOWED = {
   P: ["class"], H2: [], H3: [], H4: [], STRONG: [], B: [], EM: [], I: [], U: [], S: [], SUB: [], SUP: [],
   UL: [], OL: [], LI: [], BLOCKQUOTE: [], BR: [], HR: [], FIGURE: [], FIGCAPTION: [],
   TABLE: [], THEAD: [], TBODY: [], TR: [], TH: ["colspan", "rowspan"], TD: ["colspan", "rowspan"],
-  A: ["href", "class", "target", "rel"], IMG: ["src", "alt", "width", "height"],
+  A: ["href", "class", "target", "rel"], IMG: ["src", "alt", "width", "height", "style"],
 };
 const DROP = new Set(["SCRIPT", "STYLE", "IFRAME", "OBJECT", "EMBED", "FORM", "INPUT", "BUTTON", "SELECT", "TEXTAREA", "LINK", "META", "SVG", "MATH", "TEMPLATE", "NOSCRIPT"]);
 const okHref = (v) => /^(https?:|mailto:|tel:|#|\/)/i.test(v.trim());
+// The only inline style kept: an image's width in percent (set in "Atur gambar").
+const imgPct = (v) => {
+  const m = /^\s*width:\s*(\d{1,3})%;?\s*$/i.exec(v || "");
+  return m && +m[1] >= 10 && +m[1] < 100 ? +m[1] : null;
+};
 const okSrc = (v) => /^(https?:|\/|data:image\/(png|jpe?g|gif|webp);base64,)/i.test(v.trim());
 
 function cleanNode(node) {
@@ -196,9 +201,11 @@ function cleanNode(node) {
         !(name === "href" && !okHref(v)) &&
         !(name === "src" && !okSrc(v)) &&
         !(name === "class" && !["article-btn", "article-btn-row"].includes(v)) &&
-        !(name === "target" && v !== "_blank");
+        !(name === "target" && v !== "_blank") &&
+        !(name === "style" && !imgPct(v));
       if (!keep) el.removeAttribute(attr.name);
     }
+    if (el.tagName === "IMG" && el.hasAttribute("style")) el.setAttribute("style", `width: ${imgPct(el.getAttribute("style"))}%`);
     if (el.tagName === "A") {
       if (el.target === "_blank") el.rel = "noopener";
       else el.removeAttribute("rel");
@@ -516,7 +523,7 @@ function fitImage(img, src) {
   return new Promise((resolve) => {
     const probe = new Image();
     probe.onload = () => {
-      const w = Math.min(600, probe.naturalWidth || 600);
+      const w = Math.round(Math.min((600 * (imgPct(img.getAttribute("style")) || 100)) / 100, probe.naturalWidth || 600));
       img.setAttribute("width", String(w));
       img.setAttribute("height", String(Math.round((w * probe.naturalHeight) / (probe.naturalWidth || 1))));
       resolve();
@@ -698,6 +705,287 @@ function saveButton() {
   $("#btnDialog").close();
 }
 
+/* ---------- images: insert (file or link), width, crop ---------- */
+let imgRange = null;
+let editingImg = null;
+
+function probeImage(src) {
+  return new Promise((resolve, reject) => {
+    const im = new Image();
+    im.onload = () => resolve({ w: im.naturalWidth, h: im.naturalHeight });
+    im.onerror = () => reject(new Error("not an image"));
+    im.src = src;
+  });
+}
+
+function rememberCaret() {
+  const sel = window.getSelection();
+  imgRange = sel.rangeCount && doc.contains(sel.anchorNode) ? sel.getRangeAt(0).cloneRange() : null;
+}
+
+// The image the caret is on or right next to, for the keyboard route to "Atur gambar".
+function selectedImage() {
+  const sel = window.getSelection();
+  if (!sel.rangeCount || !doc.contains(sel.anchorNode)) return null;
+  const r = sel.getRangeAt(0);
+  const c = r.startContainer;
+  if (c.nodeType === 1) {
+    const at = c.childNodes[r.startOffset];
+    const before = c.childNodes[r.startOffset - 1];
+    if (at && at.tagName === "IMG") return at;
+    if (before && before.tagName === "IMG") return before;
+  }
+  const near = (n) => (n && n.nodeType === 1 && n.tagName === "IMG" ? n : null);
+  if (c.nodeType === 3) return (r.startOffset === 0 && near(c.previousSibling)) || (r.startOffset === c.length && near(c.nextSibling)) || null;
+  return null;
+}
+
+async function insertImageAt(src) {
+  const img = document.createElement("img");
+  img.src = src;
+  img.alt = "";
+  try {
+    const d = await probeImage(src);
+    img.width = d.w;
+    img.height = d.h;
+  } catch {}
+  const p = document.createElement("p");
+  p.append(img);
+  const start = imgRange && imgRange.startContainer;
+  const block = start && (start.nodeType === 1 ? start : start.parentElement);
+  const host = block && block.closest && doc.contains(block) && block.closest("#doc > *");
+  if (host) host.after(p);
+  else doc.append(p);
+  dirty = true;
+  return img;
+}
+
+function openImageDialog() {
+  rememberCaret();
+  $("#iUrl").value = "";
+  $("#iMsg").textContent = "";
+  $("#iSave").disabled = false;
+  $("#imgDialog").showModal();
+  $("#iFileBtn").focus();
+}
+
+async function insertFromUrl() {
+  const url = $("#iUrl").value.trim();
+  const msg = $("#iMsg");
+  if (!/^https?:\/\/\S+$/i.test(url)) return (msg.textContent = "Tempel link lengkap yang diawali https://");
+  $("#iSave").disabled = true;
+  msg.textContent = "Memeriksa gambar…";
+  try {
+    await probeImage(url);
+  } catch {
+    $("#iSave").disabled = false;
+    return (msg.textContent = "Link ini tidak membuka gambar. Pakai link yang langsung ke file gambarnya (klik kanan gambar, lalu Salin alamat gambar).");
+  }
+  // Copy the picture into the article when the other site allows it, so it can't vanish later.
+  let src = url;
+  let copied = true;
+  try { src = await dataUrlFromSrc(url); } catch { copied = false; }
+  $("#imgDialog").close();
+  await insertImageAt(src);
+  setStatus(
+    copied
+      ? "Gambar dari link disalin ke artikel. Klik gambarnya untuk atur ukuran atau potong."
+      : "Situs asal tidak mengizinkan gambarnya disalin, jadi gambar ditautkan langsung. Kalau di sana dihapus, di sini ikut hilang, dan gambar ini tidak bisa dipotong."
+  );
+}
+
+function setWidthUi(pct) {
+  $("#eWidth").value = pct;
+  $("#eWidthOut").textContent = pct >= 100 ? "Penuh" : pct + "%";
+  document.querySelectorAll("#imgEditDialog [data-w]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.w === pct)));
+}
+
+function applyWidth(pct) {
+  if (!editingImg) return;
+  if (pct >= 100) editingImg.removeAttribute("style");
+  else editingImg.setAttribute("style", `width: ${pct}%`);
+  setWidthUi(pct);
+  dirty = true;
+}
+
+function openImageEdit(img) {
+  editingImg = img;
+  $("#ePreview").src = img.getAttribute("src");
+  $("#eAlt").value = img.getAttribute("alt") || "";
+  $("#eMsg").textContent = "";
+  setWidthUi(imgPct(img.getAttribute("style")) || 100);
+  $("#imgEditDialog").showModal();
+  $("#eWidth").focus();
+}
+
+/* Cropper. The box is kept in the image's natural pixels and drawn in percent. */
+const crop = { w: 0, h: 0, box: null, ratio: null, drag: null };
+
+function drawBox() {
+  const b = crop.box;
+  const el = $("#cBox");
+  el.style.left = (b.x / crop.w) * 100 + "%";
+  el.style.top = (b.y / crop.h) * 100 + "%";
+  el.style.width = (b.w / crop.w) * 100 + "%";
+  el.style.height = (b.h / crop.h) * 100 + "%";
+}
+
+function centeredBox(ratio) {
+  if (!ratio) return { x: 0, y: 0, w: crop.w, h: crop.h };
+  let w = crop.w;
+  let h = w / ratio;
+  if (h > crop.h) { h = crop.h; w = h * ratio; }
+  return { x: (crop.w - w) / 2, y: (crop.h - h) / 2, w, h };
+}
+
+const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
+
+function moveBox(s, dx, dy) {
+  crop.box = { ...s, x: clamp(s.x + dx, 0, crop.w - s.w), y: clamp(s.y + dy, 0, crop.h - s.h) };
+}
+
+function resizeBox(s, corner, dx, dy) {
+  const min = Math.max(16, Math.min(crop.w, crop.h) * 0.05);
+  let left = s.x, top = s.y, right = s.x + s.w, bottom = s.y + s.h;
+  if (corner.includes("w")) left = clamp(left + dx, 0, right - min);
+  else right = clamp(right + dx, left + min, crop.w);
+  if (corner.includes("n")) top = clamp(top + dy, 0, bottom - min);
+  else bottom = clamp(bottom + dy, top + min, crop.h);
+  let w = right - left;
+  let h = bottom - top;
+  if (crop.ratio) {
+    // Width leads; height follows the ratio and both shrink if that would leave the image.
+    const roomH = corner.includes("n") ? bottom : crop.h - top;
+    const roomW = corner.includes("w") ? right : crop.w - left;
+    h = w / crop.ratio;
+    if (h > roomH) { h = roomH; w = h * crop.ratio; }
+    if (w > roomW) { w = roomW; h = w / crop.ratio; }
+    if (corner.includes("w")) left = right - w;
+    if (corner.includes("n")) top = bottom - h;
+  }
+  crop.box = { x: left, y: top, w, h };
+}
+
+function setRatio(value) {
+  crop.ratio = value === "free" ? null : +value;
+  document.querySelectorAll("#cropDialog [data-ratio]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.ratio === value)));
+  crop.box = centeredBox(crop.ratio);
+  drawBox();
+}
+
+async function openCrop() {
+  const src = editingImg.getAttribute("src");
+  $("#cMsg").textContent = "";
+  $("#cApply").disabled = false;
+  try {
+    const d = await probeImage(src);
+    crop.w = d.w;
+    crop.h = d.h;
+  } catch {
+    return ($("#eMsg").textContent = "Gambar ini tidak bisa dibuka untuk dipotong.");
+  }
+  $("#cImg").src = src;
+  $("#cropDialog").showModal();
+  setRatio("free");
+  $("#cBox").focus();
+}
+
+async function applyCrop() {
+  const src = editingImg.getAttribute("src");
+  $("#cApply").disabled = true;
+  $("#cMsg").textContent = "Memotong…";
+  let blob;
+  try {
+    const r = await fetch(src);
+    if (!r.ok) throw new Error();
+    blob = await r.blob();
+  } catch {
+    $("#cApply").disabled = false;
+    return ($("#cMsg").textContent = "Gambar ini ditautkan dari situs yang tidak mengizinkan diolah. Simpan gambarnya ke perangkat, lalu sisipkan lewat Pilih file.");
+  }
+  const bmp = await createImageBitmap(blob);
+  const k = bmp.width / crop.w; // in case the decoded size differs from what the page reported
+  const b = crop.box;
+  const c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(b.w * k));
+  c.height = Math.max(1, Math.round(b.h * k));
+  c.getContext("2d").drawImage(bmp, b.x * k, b.y * k, b.w * k, b.h * k, 0, 0, c.width, c.height);
+  const type = blob.type === "image/png" ? "image/png" : "image/jpeg";
+  const out = await shrinkImage(await new Promise((r) => c.toBlob(r, type, 0.9)));
+  editingImg.src = out;
+  const d = await probeImage(out);
+  editingImg.width = d.w;
+  editingImg.height = d.h;
+  $("#ePreview").src = out;
+  dirty = true;
+  $("#cropDialog").close();
+  $("#eMsg").textContent = "";
+  $("#eCrop").focus();
+}
+
+function wireImageTools() {
+  $("#iFileBtn").addEventListener("click", () => $("#imageInput").click());
+  $("#iCancel").addEventListener("click", () => $("#imgDialog").close());
+  $("#imgForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    insertFromUrl();
+  });
+
+  $("#eWidth").addEventListener("input", (e) => applyWidth(+e.target.value));
+  document.querySelectorAll("#imgEditDialog [data-w]").forEach((b) => b.addEventListener("click", () => applyWidth(+b.dataset.w)));
+  $("#eAlt").addEventListener("input", (e) => {
+    if (editingImg) editingImg.alt = e.target.value.trim();
+    dirty = true;
+  });
+  $("#eRemove").addEventListener("click", () => {
+    if (editingImg) {
+      const p = editingImg.parentElement;
+      editingImg.remove();
+      if (p && p !== doc && !p.textContent.trim() && !p.querySelector("img, a")) p.remove();
+      dirty = true;
+    }
+    $("#imgEditDialog").close();
+  });
+  $("#eCrop").addEventListener("click", openCrop);
+  $("#imgEditDialog").addEventListener("close", () => (editingImg = null));
+
+  document.querySelectorAll("#cropDialog [data-ratio]").forEach((b) => b.addEventListener("click", () => setRatio(b.dataset.ratio)));
+  $("#cCancel").addEventListener("click", () => $("#cropDialog").close());
+  $("#cropForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    applyCrop();
+  });
+
+  const box = $("#cBox");
+  box.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    box.setPointerCapture(e.pointerId);
+    const handle = e.target.dataset.h || null;
+    crop.drag = { handle, x: e.clientX, y: e.clientY, start: { ...crop.box }, k: crop.w / $("#cImg").clientWidth };
+  });
+  box.addEventListener("pointermove", (e) => {
+    const d = crop.drag;
+    if (!d) return;
+    const dx = (e.clientX - d.x) * d.k;
+    const dy = (e.clientY - d.y) * d.k;
+    if (d.handle) resizeBox(d.start, d.handle, dx, dy);
+    else moveBox(d.start, dx, dy);
+    drawBox();
+  });
+  const end = () => (crop.drag = null);
+  box.addEventListener("pointerup", end);
+  box.addEventListener("pointercancel", end);
+  box.addEventListener("keydown", (e) => {
+    const step = Math.max(1, crop.w * 0.02);
+    const dir = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+    if (!dir) return;
+    e.preventDefault();
+    if (e.shiftKey) resizeBox(crop.box, "se", dir[0] * step, dir[1] * step);
+    else moveBox(crop.box, dir[0] * step, dir[1] * step);
+    drawBox();
+  });
+}
+
 /* ---------- wiring ---------- */
 function wireEditor() {
   doc.addEventListener("input", () => (dirty = true));
@@ -719,6 +1007,7 @@ function wireEditor() {
     document.execCommand("insertHTML", false, cleanHtml(html));
   });
   doc.addEventListener("click", (e) => {
+    if (e.target.tagName === "IMG") return openImageEdit(e.target);
     const btn = e.target.closest("a.article-btn");
     if (btn) {
       e.preventDefault();
@@ -739,7 +1028,12 @@ function wireEditor() {
       const url = window.prompt("Link tujuan (https://…)", "https://");
       if (url && okHref(url)) document.execCommand("createLink", false, url.trim());
     }
-    if (b.dataset.act === "image") $("#imageInput").click();
+    if (b.dataset.act === "image") openImageDialog();
+    if (b.dataset.act === "imgedit") {
+      const img = selectedImage();
+      if (img) openImageEdit(img);
+      else setStatus("Klik gambar di dokumen dulu, atau taruh kursor tepat di sebelahnya.", "error");
+    }
     if (b.dataset.act === "button") openButtonDialog(null);
     dirty = true;
   });
@@ -747,10 +1041,10 @@ function wireEditor() {
     const f = e.target.files[0];
     e.target.value = "";
     if (!f) return;
-    doc.focus();
-    document.execCommand("insertImage", false, await shrinkImage(f));
-    dirty = true;
+    $("#imgDialog").close();
+    insertImageAt(await shrinkImage(f));
   });
+  wireImageTools();
 
   $("#coverBtn").addEventListener("click", () => $("#coverInput").click());
   $("#coverInput").addEventListener("change", async (e) => {

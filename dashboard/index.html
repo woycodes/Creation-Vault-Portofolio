@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/css/article.css?v=20261204a" />
-  <link rel="stylesheet" href="dashboard.css?v=20261204a" />
+  <link rel="stylesheet" href="/assets/css/article.css?v=20261204b" />
+  <link rel="stylesheet" href="dashboard.css?v=20261204b" />
 </head>
 <body>
   <!-- Keyword gate -->
@@ -93,7 +93,8 @@
           <button data-block="blockquote" title="Kutipan">Kutipan</button>
           <span class="sep" aria-hidden="true"></span>
           <button data-act="link" title="Tautan">Tautan</button>
-          <button data-act="image" title="Sisipkan gambar">Gambar</button>
+          <button data-act="image" title="Sisipkan gambar dari file atau link">Gambar</button>
+          <button data-act="imgedit" title="Atur ukuran atau potong gambar yang dipilih">Atur gambar</button>
           <button data-act="button" title="Sisipkan tombol dengan link" class="tb-accent">+ Tombol</button>
           <button data-cmd="insertHorizontalRule" title="Garis pemisah">Garis</button>
           <span class="sep" aria-hidden="true"></span>
@@ -133,6 +134,74 @@
     </form>
   </dialog>
 
+  <!-- Insert image: from this device or from a link -->
+  <dialog class="dlg" id="imgDialog" aria-labelledby="imgDialogTitle">
+    <form method="dialog" id="imgForm">
+      <h2 id="imgDialogTitle">Sisipkan gambar</h2>
+      <button class="d-btn d-btn--ghost" id="iFileBtn" type="button">Pilih file dari perangkat</button>
+      <p class="dlg__or">atau</p>
+      <label class="field"><span>Link gambar dari internet</span><input id="iUrl" type="url" placeholder="https://…/gambar.jpg" /></label>
+      <p class="dlg__msg" id="iMsg" role="status" aria-live="polite"></p>
+      <div class="dlg__actions">
+        <button class="d-btn d-btn--ghost" type="button" id="iCancel">Batal</button>
+        <button class="d-btn" type="submit" id="iSave">Sisipkan dari link</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Adjust an image: width, alt text, crop -->
+  <dialog class="dlg" id="imgEditDialog" aria-labelledby="imgEditTitle">
+    <form method="dialog" id="imgEditForm">
+      <h2 id="imgEditTitle">Atur gambar</h2>
+      <img class="img-edit__preview" id="ePreview" alt="" />
+      <div class="field">
+        <label for="eWidth">Lebar di artikel: <output id="eWidthOut" for="eWidth">100%</output></label>
+        <input id="eWidth" type="range" min="10" max="100" step="5" value="100" />
+        <div class="chip-row" role="group" aria-label="Lebar cepat">
+          <button class="chip" type="button" data-w="25">25%</button>
+          <button class="chip" type="button" data-w="50">50%</button>
+          <button class="chip" type="button" data-w="75">75%</button>
+          <button class="chip" type="button" data-w="100">Penuh</button>
+        </div>
+        <p class="hint">Tinggi menyesuaikan otomatis, jadi gambar tidak gepeng atau melar.</p>
+      </div>
+      <label class="field"><span>Keterangan gambar (untuk pembaca layar dan Google)</span><input id="eAlt" type="text" maxlength="200" /></label>
+      <p class="dlg__msg" id="eMsg" role="status" aria-live="polite"></p>
+      <div class="dlg__actions">
+        <button class="d-btn d-btn--ghost d-btn--warn" type="button" id="eRemove">Hapus gambar</button>
+        <button class="d-btn d-btn--ghost" type="button" id="eCrop">Potong</button>
+        <button class="d-btn" type="submit">Selesai</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Crop -->
+  <dialog class="dlg dlg--wide" id="cropDialog" aria-labelledby="cropTitle">
+    <form method="dialog" id="cropForm">
+      <h2 id="cropTitle">Potong gambar</h2>
+      <div class="chip-row" role="group" aria-label="Rasio">
+        <button class="chip" type="button" data-ratio="free" aria-pressed="true">Bebas</button>
+        <button class="chip" type="button" data-ratio="1.7778" aria-pressed="false">16:9</button>
+        <button class="chip" type="button" data-ratio="1.3333" aria-pressed="false">4:3</button>
+        <button class="chip" type="button" data-ratio="1" aria-pressed="false">1:1</button>
+        <button class="chip" type="button" data-ratio="0.8" aria-pressed="false">4:5</button>
+      </div>
+      <div class="crop" id="cStage">
+        <img id="cImg" alt="" draggable="false" />
+        <div class="crop__box" id="cBox" tabindex="0" role="group" aria-label="Area potong. Panah untuk memindah, Shift dan panah untuk mengubah ukuran.">
+          <span class="crop__h" data-h="nw"></span><span class="crop__h" data-h="ne"></span>
+          <span class="crop__h" data-h="sw"></span><span class="crop__h" data-h="se"></span>
+        </div>
+      </div>
+      <p class="hint">Geser kotak untuk memindah, tarik sudutnya untuk mengubah ukuran.</p>
+      <p class="dlg__msg" id="cMsg" role="status" aria-live="polite"></p>
+      <div class="dlg__actions">
+        <button class="d-btn d-btn--ghost" type="button" id="cCancel">Batal</button>
+        <button class="d-btn" type="submit" id="cApply">Terapkan</button>
+      </div>
+    </form>
+  </dialog>
+
   <!-- Confirm -->
   <dialog class="dlg" id="confirmDialog">
     <form method="dialog">
@@ -145,6 +214,6 @@
     </form>
   </dialog>
 
-  <script type="module" src="dashboard.js?v=20261204a"></script>
+  <script type="module" src="dashboard.js?v=20261204b"></script>
 </body>
 </html>
