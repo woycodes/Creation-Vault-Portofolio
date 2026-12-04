@@ -6,10 +6,13 @@
     "salt": "qO0/VHkB9ePu68zfNmwEdA=="
   },
   "check": {
-    "iv": "FBwhfdM1jf3REMSc",
-    "ct": "58TNwOgKREjSFGDn73+IUTw2piEioypwinxlSwrIrKnp"
+    "iv": "2fxPSbSfe1qtkGN+",
+    "ct": "P95A3r/9m6Uq3gXBD05lw1TJHp85x2CaQFVg7j9XXqu0"
   },
-  "token": null,
+  "token": {
+    "iv": "QlM01gLGzlFu7qX0",
+    "ct": "OyxALGr1GY4YmSQoEYjjP1oLITwJuS2PD8sEzRzGV+uCAfDKXyX842STi6Ze/NZ4ynyx6LpeEX0W5g92UiYMYjPcGnejAwsDVS+g97jSdaA5nGxlItscKY6LzFwkV21lOXVH3sLt/uaxZ65gPw=="
+  },
   "repo": {
     "owner": "woycodes",
     "repo": "Creation-Vault-Portofolio",
