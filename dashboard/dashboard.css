@@ -164,7 +164,7 @@ body { background: #eef0f5; font-size: 16px; }
   line-height: 1.7;
 }
 .paper:focus { outline: none; }
-.paper:empty::before { content: "Mulai menulis di sini, atau upload file .docx…"; color: var(--ink-soft); }
+.paper:empty::before { content: "Mulai menulis di sini, atau upload file .docx atau .html…"; color: var(--ink-soft); }
 .paper .article-btn { cursor: pointer; }
 .paper img { max-width: 100%; }
 

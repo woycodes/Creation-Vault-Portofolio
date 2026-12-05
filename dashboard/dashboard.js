@@ -926,26 +926,79 @@ async function downloadSaved(slug) {
   }
 }
 
+// Reads a web page (.html) or an HTML-based .doc: the article part of the page, its title,
+// description and cover. Images are copied in where the browser can fetch them; ones that point
+// at files on the uploader's computer (images/foto.jpg) can't be reached and are counted.
+async function readHtmlFile(text) {
+  const d = new DOMParser().parseFromString(text, "text/html");
+  const meta = (sel) => (d.querySelector(sel)?.getAttribute("content") || "").trim();
+  const root = d.querySelector(".a-body") || d.querySelector("article") || d.querySelector("main") || d.body;
+  const h1 = d.querySelector("h1");
+  const title = (h1 && h1.textContent.trim()) || d.title.replace(/\s*[·|–-]\s*Creation Vault\s*$/i, "").trim();
+  if (h1 && root.contains(h1)) h1.remove();
+  // Site chrome around the article is not part of it.
+  root.querySelectorAll("nav, footer, aside, form, button, script, style, noscript, .a-meta").forEach((e) => e.remove());
+  if (root === d.body) root.querySelectorAll(":scope > header").forEach((e) => e.remove());
+
+  let skipped = 0;
+  let linked = 0;
+  async function bring(src) {
+    if (/^data:image\//i.test(src) || src.startsWith("/articles/")) return src;
+    if (/^https?:\/\//i.test(src)) {
+      try { return await dataUrlFromSrc(src); } catch { linked++; return src; }
+    }
+    return null;
+  }
+  for (const img of [...root.querySelectorAll("img")]) {
+    const src = (img.getAttribute("src") || img.getAttribute("data-src") || "").trim();
+    const got = src ? await bring(src) : null;
+    if (got) img.setAttribute("src", got);
+    else {
+      const box = img.parentElement;
+      img.remove();
+      if (box && box !== root && !box.textContent.trim() && !box.querySelector("img")) box.remove();
+      skipped++;
+    }
+  }
+  const coverEl = d.querySelector(".a-cover");
+  const coverSrc = (coverEl && coverEl.getAttribute("src")) || meta('meta[property="og:image"]');
+  const cover = coverSrc && !/og-banner\.png$/.test(coverSrc) ? (await bring(coverSrc)) || "" : "";
+  const notes = [];
+  if (skipped) notes.push(`${skipped} gambar dilewati karena filenya ada di komputer Anda, bukan di internet. Sisipkan ulang lewat tombol Gambar.`);
+  if (linked) notes.push(`${linked} gambar ditautkan langsung dari situs asalnya karena situs itu tidak mengizinkan disalin.`);
+  return {
+    html: root.innerHTML,
+    title,
+    excerpt: (meta('meta[name="description"]') || meta('meta[property="og:description"]')).slice(0, 300),
+    cover,
+    note: notes.join(" "),
+  };
+}
+
 async function importFile(file) {
-  const name = file.name.replace(/\.(docx?|DOCX?)$/, "");
+  const name = file.name.replace(/\.(docx?|html?)$/i, "");
   setStatus("Membaca " + file.name + "…");
   try {
     let html;
+    let fromPage = { title: "", excerpt: "", cover: "", note: "" };
     if (/\.docx$/i.test(file.name)) {
       await loadScript(LIBS.mammoth);
       const result = await window.mammoth.convertToHtml({ arrayBuffer: await file.arrayBuffer() });
       html = result.value;
-    } else {
+    } else if (/\.(html?|doc)$/i.test(file.name)) {
       // Old .doc files are binary and can't be read in a browser, unless Word saved them as HTML.
       const text = await file.text();
-      if (!/<html[\s>]/i.test(text)) throw new Error("File .doc format lama (Word 97-2003) tidak bisa dibaca di browser. Buka di Word lalu Save As .docx, kemudian upload lagi.");
-      html = new DOMParser().parseFromString(text, "text/html").body.innerHTML;
+      if (/\.doc$/i.test(file.name) && !/<html[\s>]/i.test(text)) throw new Error("File .doc format lama (Word 97-2003) tidak bisa dibaca di browser. Buka di Word lalu Save As .docx, kemudian upload lagi.");
+      fromPage = await readHtmlFile(text);
+      html = fromPage.html;
+    } else {
+      throw new Error("Format belum didukung. Pakai .docx, .doc atau .html.");
     }
-    // First heading becomes the title.
     const parsed = new DOMParser().parseFromString(`<body>${cleanHtml(html)}</body>`, "text/html");
-    let title = name;
+    let title = fromPage.title || name;
+    // Without a page title, a heading at the very top becomes the title.
     const first = parsed.body.querySelector("h2, h3");
-    if (first && parsed.body.firstElementChild === first) {
+    if (!fromPage.title && first && parsed.body.firstElementChild === first) {
       title = first.textContent.trim() || name;
       first.remove();
     }
@@ -953,10 +1006,10 @@ async function importFile(file) {
       try { img.setAttribute("src", await dataUrlFromSrc(img.getAttribute("src"))); } catch {}
     }
     // Files downloaded from this dashboard start with the excerpt in italics, then the cover.
-    let excerpt = "";
-    let cover = "";
+    let excerpt = fromPage.excerpt;
+    let cover = fromPage.cover;
     const lead = parsed.body.firstElementChild;
-    if (lead && lead.tagName === "P" && lead.children.length === 1 && lead.firstElementChild.tagName === "EM" && lead.textContent.trim() === lead.firstElementChild.textContent.trim()) {
+    if (!excerpt && lead && lead.tagName === "P" && lead.children.length === 1 && lead.firstElementChild.tagName === "EM" && lead.textContent.trim() === lead.firstElementChild.textContent.trim()) {
       excerpt = lead.textContent.trim();
       lead.remove();
       const next = parsed.body.firstElementChild;
@@ -985,13 +1038,14 @@ async function importFile(file) {
       }
     }
     const firstP = parsed.body.querySelector("p:not(.article-btn-row)");
-    newArticle({
+    await newArticle({
       title,
       slug: slugify(title),
       excerpt: excerpt || (firstP ? firstP.textContent.trim().slice(0, 200) : ""),
       cover,
       html: parsed.body.innerHTML,
     });
+    if (fromPage.note) setStatus("Draft baru dari file. " + fromPage.note);
   } catch (e) {
     setStatus("Gagal membaca file: " + e.message, "error");
   }
