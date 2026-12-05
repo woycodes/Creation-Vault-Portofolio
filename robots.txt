@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /dashboard/
+Disallow: /drafts/
+
+Sitemap: https://www.creationvault.art/sitemap.xml

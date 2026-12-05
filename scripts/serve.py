@@ -14,12 +14,13 @@ from urllib.parse import parse_qs, urlparse
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WRITABLE = [os.path.realpath(os.path.join(ROOT, d)) for d in ("articles", "drafts")]
+WRITABLE_FILES = [os.path.realpath(os.path.join(ROOT, "sitemap.xml"))]
 
 
 def safe_article_path(rel):
     """Resolve a repo-relative path and refuse anything outside articles/ and drafts/."""
     full = os.path.realpath(os.path.join(ROOT, rel))
-    if not any(full.startswith(d + os.sep) for d in WRITABLE):
+    if full not in WRITABLE_FILES and not any(full.startswith(d + os.sep) for d in WRITABLE):
         raise ValueError(f"path outside articles/ and drafts/: {rel}")
     return full
 
