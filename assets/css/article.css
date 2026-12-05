@@ -73,6 +73,13 @@ img { max-width: 100%; height: auto; display: block; }
 .a-body a { text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 .a-body table { width: 100%; border-collapse: collapse; margin: 1.4em 0; font-size: 16px; }
 .a-body th, .a-body td { border: 1px solid var(--navy-10); padding: 10px 12px; text-align: left; }
+.a-body th { background: var(--navy-10); font-weight: 700; }
+.a-body figure { margin: 1.6em 0; }
+.a-body figure img { margin: 0 auto; }
+.a-body figcaption { margin-top: 10px; font-size: 14px; line-height: 1.5; color: var(--ink-soft); text-align: center; }
+@media (max-width: 600px) {
+  .a-body table { display: block; overflow-x: auto; font-size: 14px; }
+}
 .a-body hr { border: 0; border-top: 1px solid var(--navy-10); margin: 2.4em 0; }
 
 /* Buttons the admin places inside an article */

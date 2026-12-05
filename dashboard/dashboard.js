@@ -927,18 +927,119 @@ async function downloadSaved(slug) {
 }
 
 // Reads a web page (.html) or an HTML-based .doc: the article part of the page, its title,
-// description and cover. Images are copied in where the browser can fetch them; ones that point
-// at files on the uploader's computer (images/foto.jpg) can't be reached and are counted.
+// description and cover. Page layouts (cards, stat tiles, eyebrow labels, charts) are turned
+// into the blocks the editor knows, so nothing readable is lost. Images are copied in where the
+// browser can fetch them; ones that point at files on the uploader's computer can't be reached
+// and are counted.
+const BLOCKS = "p,div,section,article,header,aside,figure,ul,ol,table,blockquote,h1,h2,h3,h4,h5,h6,img,svg,hr";
+const isLeaf = (el) => !el.querySelector(BLOCKS);
+
+// A chart drawn as inline SVG becomes a PNG (the editor and Word can't hold SVG).
+function svgToPng(svg) {
+  return new Promise((resolve) => {
+    const vb = (svg.getAttribute("viewBox") || "").split(/[\s,]+/).map(Number);
+    const w = vb[2] || +svg.getAttribute("width") || 800;
+    const h = vb[3] || +svg.getAttribute("height") || 450;
+    svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    svg.setAttribute("width", w);
+    svg.setAttribute("height", h);
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = w * 2;
+      c.height = h * 2;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      resolve(c.toDataURL("image/png"));
+    };
+    img.onerror = () => resolve(null);
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+  });
+}
+
 async function readHtmlFile(text) {
   const d = new DOMParser().parseFromString(text, "text/html");
   const meta = (sel) => (d.querySelector(sel)?.getAttribute("content") || "").trim();
-  const root = d.querySelector(".a-body") || d.querySelector("article") || d.querySelector("main") || d.body;
+  // A page can hold several <article> cards, so only a lone one counts as the article itself.
+  const articles = d.querySelectorAll("article");
+  const root = d.querySelector(".a-body") || d.querySelector("main") || (articles.length === 1 ? articles[0] : null) || d.body;
   const h1 = d.querySelector("h1");
   const title = (h1 && h1.textContent.trim()) || d.title.replace(/\s*[·|–-]\s*Creation Vault\s*$/i, "").trim();
   if (h1 && root.contains(h1)) h1.remove();
   // Site chrome around the article is not part of it.
-  root.querySelectorAll("nav, footer, aside, form, button, script, style, noscript, .a-meta").forEach((e) => e.remove());
-  if (root === d.body) root.querySelectorAll(":scope > header").forEach((e) => e.remove());
+  root.querySelectorAll("nav, footer, form, button, script, style, noscript, link, .a-meta").forEach((e) => e.remove());
+  if (root === d.body) root.querySelectorAll(":scope > header").forEach((e) => { if (!e.querySelector("p, figure, img")) e.remove(); });
+
+  // Eyebrow labels: dropped above a heading or in the page header, else a small heading.
+  root.querySelectorAll('[class*="kicker"], [class*="eyebrow"]').forEach((k) => {
+    const next = k.nextElementSibling;
+    if (k.closest("header") || (next && /^H[1-6]$/.test(next.tagName))) k.remove();
+    else k.outerHTML = `<h3>${k.innerHTML}</h3>`;
+  });
+
+  // Page header: the lead line can be the excerpt, the first picture the cover.
+  let deck = "";
+  let heroSrc = "";
+  const header = root.querySelector("header");
+  if (header) {
+    const lead = header.querySelector("p");
+    if (lead) deck = lead.textContent.trim();
+    const fig = header.querySelector("figure, img");
+    const img = fig && (fig.tagName === "IMG" ? fig : fig.querySelector("img"));
+    if (img) heroSrc = img.getAttribute("src") || "";
+  }
+
+  for (const svg of [...root.querySelectorAll("svg")]) {
+    const png = svg.querySelector("text, rect, path, circle") ? await svgToPng(svg) : null;
+    if (png) svg.outerHTML = `<img src="${png}" alt="${(svg.getAttribute("aria-label") || "").replace(/"/g, "&quot;")}">`;
+    else svg.remove();
+  }
+
+  // A heading with a badge beside it (<span>#01</span><h3>Name</h3>) becomes one heading.
+  root.querySelectorAll("h2, h3, h4").forEach((h) => {
+    const box = h.parentElement;
+    if (!box || box === root || box.tagName !== "DIV") return;
+    const others = [...box.children].filter((c) => c !== h);
+    if (!others.length || others.some((c) => !isLeaf(c))) return;
+    const label = others.map((c) => c.textContent.trim()).filter(Boolean).join(" ");
+    const tag = h.tagName.toLowerCase();
+    box.outerHTML = `<${tag}>${label ? label + " " : ""}${h.innerHTML}</${tag}>`;
+  });
+
+  // A picture box with a caption line (a chart card) becomes a figure.
+  root.querySelectorAll('[class*="caption"]').forEach((cap) => {
+    const box = cap.parentElement;
+    if (cap.tagName === "FIGCAPTION" || !box || box.tagName !== "DIV" || box.children.length !== 2 || box.querySelectorAll(":scope > img").length !== 1) return;
+    box.outerHTML = `<figure>${box.querySelector("img").outerHTML}<figcaption>${cap.innerHTML}</figcaption></figure>`;
+  });
+
+  // Stat tiles: a box of short lines becomes one paragraph, the first line in bold.
+  [...root.querySelectorAll("div")].reverse().forEach((box) => {
+    const kids = [...box.children];
+    const direct = [...box.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+    if (kids.length < 2 || direct || kids.some((c) => c.tagName !== "DIV" || !isLeaf(c))) return;
+    const lines = kids.map((c) => c.innerHTML.trim()).filter(Boolean);
+    box.outerHTML = `<p><strong>${lines[0]}</strong>${lines.slice(1).map((l) => "<br>" + l).join("")}</p>`;
+  });
+
+  // Remaining text boxes: "...title" boxes are headings, the rest paragraphs.
+  [...root.querySelectorAll("div")].forEach((box) => {
+    if (!box.isConnected || !isLeaf(box) || !box.textContent.trim()) return;
+    if (/sub-?title|tagline|subhead/i.test(box.className)) box.outerHTML = `<p><em>${box.innerHTML}</em></p>`;
+    else if (/title|heading/i.test(box.className)) box.outerHTML = `<h3>${box.innerHTML}</h3>`;
+    else box.outerHTML = `<p>${box.innerHTML}</p>`;
+  });
+
+  // Call-to-action links become article buttons.
+  root.querySelectorAll("a[href]").forEach((a) => {
+    if (!/btn|button|cta/i.test(a.className) || a.classList.contains("article-btn")) return;
+    const row = d.createElement("p");
+    row.className = "article-btn-row";
+    row.innerHTML = `<a class="article-btn" href="${a.getAttribute("href").replace(/"/g, "&quot;")}" target="_blank">${a.textContent.replace(/[→›»]\s*$/, "").trim()}</a>`;
+    a.replaceWith(row);
+  });
 
   let skipped = 0;
   let linked = 0;
@@ -949,6 +1050,19 @@ async function readHtmlFile(text) {
     }
     return null;
   }
+
+  const coverEl = d.querySelector(".a-cover");
+  const ogImage = meta('meta[property="og:image"]');
+  let coverSrc = (coverEl && coverEl.getAttribute("src")) || (!/og-banner\.png$/.test(ogImage) && ogImage) || "";
+  if (!coverSrc && heroSrc) {
+    // The header picture is the cover: take it (and its caption box) out of the text.
+    coverSrc = heroSrc;
+    const img = header.querySelector(`img[src="${CSS.escape(heroSrc)}"]`);
+    (img.closest("figure") || img).remove();
+  }
+  const description = meta('meta[name="description"]') || meta('meta[property="og:description"]');
+  if (!description && deck) header.querySelector("p")?.remove();
+
   for (const img of [...root.querySelectorAll("img")]) {
     const src = (img.getAttribute("src") || img.getAttribute("data-src") || "").trim();
     const got = src ? await bring(src) : null;
@@ -960,16 +1074,15 @@ async function readHtmlFile(text) {
       skipped++;
     }
   }
-  const coverEl = d.querySelector(".a-cover");
-  const coverSrc = (coverEl && coverEl.getAttribute("src")) || meta('meta[property="og:image"]');
-  const cover = coverSrc && !/og-banner\.png$/.test(coverSrc) ? (await bring(coverSrc)) || "" : "";
+  const cover = coverSrc ? (await bring(coverSrc)) || "" : "";
   const notes = [];
   if (skipped) notes.push(`${skipped} gambar dilewati karena filenya ada di komputer Anda, bukan di internet. Sisipkan ulang lewat tombol Gambar.`);
   if (linked) notes.push(`${linked} gambar ditautkan langsung dari situs asalnya karena situs itu tidak mengizinkan disalin.`);
   return {
     html: root.innerHTML,
     title,
-    excerpt: (meta('meta[name="description"]') || meta('meta[property="og:description"]')).slice(0, 300),
+    lang: /^en\b/i.test(d.documentElement.lang) ? "en" : /^id\b/i.test(d.documentElement.lang) ? "id" : "",
+    excerpt: (description || deck).slice(0, 300),
     cover,
     note: notes.join(" "),
   };
@@ -1018,6 +1131,18 @@ async function importFile(file) {
         next.remove();
       }
     }
+    // Word has no captions: a picture paragraph followed by an all-italic line becomes a figure.
+    for (const p of [...parsed.body.querySelectorAll(":scope > p")]) {
+      const cap = p.nextElementSibling;
+      if (p.textContent.trim() || p.children.length !== 1 || p.firstElementChild.tagName !== "IMG") continue;
+      if (!cap || cap.tagName !== "P" || cap.children.length !== 1 || cap.firstElementChild.tagName !== "EM" || cap.textContent.trim() !== cap.firstElementChild.textContent.trim()) continue;
+      const fig = parsed.createElement("figure");
+      const fc = parsed.createElement("figcaption");
+      fc.append(...cap.firstElementChild.childNodes);
+      fig.append(p.firstElementChild, fc);
+      p.replaceWith(fig);
+      cap.remove();
+    }
     // Buttons are exported as "[ label ]" links; turn them back into buttons.
     for (const link of parsed.querySelectorAll("a[href]")) {
       const m = link.textContent.trim().match(/^\[\s*(.+?)\s*\]$/);
@@ -1044,6 +1169,7 @@ async function importFile(file) {
       excerpt: excerpt || (firstP ? firstP.textContent.trim().slice(0, 200) : ""),
       cover,
       html: parsed.body.innerHTML,
+      ...(fromPage.lang ? { lang: fromPage.lang } : {}),
     });
     if (fromPage.note) setStatus("Draft baru dari file. " + fromPage.note);
   } catch (e) {
