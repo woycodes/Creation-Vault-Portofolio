@@ -127,6 +127,10 @@ function GitHubStore(token, repo) {
     if (r.status === 404 && accept.includes("raw")) return null;
     if (!r.ok) {
       const detail = await r.json().catch(() => ({}));
+      if (r.status === 401) throw new Error("Token GitHub sudah kedaluwarsa atau dicabut. Buat token baru lalu jalankan setup-vault.mjs --token lagi.");
+      if (r.status === 403 && /personal access token/i.test(detail.message || "")) {
+        throw new Error(`Token GitHub belum punya izin tulis. Di GitHub buka Settings, Developer settings, Fine-grained tokens, pilih token ini, lalu set Contents ke "Read and write" untuk repo ${repo.repo}.`);
+      }
       throw new Error(`GitHub ${r.status}: ${detail.message || r.statusText}`);
     }
     return accept.includes("raw") ? r.text() : r.status === 204 ? null : r.json();
