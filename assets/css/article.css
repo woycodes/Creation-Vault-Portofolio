@@ -108,3 +108,12 @@ img { max-width: 100%; height: auto; display: block; }
   .a-grid { grid-template-columns: 1fr; }
   .logo-lockup { width: 120px; }
 }
+
+/* List page: language switch next to Home, and the per-language empty state */
+.a-bar__end { display: flex; align-items: center; gap: 8px; }
+button.a-link { border: 0; background: transparent; color: inherit; font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+button.a-link:active { background: #121c38; color: var(--white); }
+.a-link:focus-visible { outline: 3px solid var(--peach); outline-offset: 2px; }
+.a-lang { gap: 8px; padding: 0 14px; }
+.a-lang svg { width: 16px; height: 16px; fill: currentColor; }
+.a-empty p { margin: 0 0 16px; }

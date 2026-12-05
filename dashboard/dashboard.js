@@ -590,7 +590,8 @@ async function openDraft(id) {
     }
     if (!d) throw new Error("Draft tidak ditemukan.");
     draftId = id;
-    current = d.baseSlug ? { originalSlug: d.baseSlug, date: d.baseDate } : null;
+    const baseLive = d.baseSlug && articles.some((x) => x.slug === d.baseSlug);
+    current = baseLive ? { originalSlug: d.baseSlug, date: d.baseDate } : null;
     setEditor(d);
     setSaveState((meta && meta.savedAt >= d.savedAt ? "Tersimpan di server · " : "Tersimpan di perangkat ini · ") + fmtTime(d.savedAt));
     setStatus("Draft: " + (d.title || "Tanpa judul") + (d.baseSlug ? ` (revisi artikel /${d.baseSlug}/)` : ""));
@@ -755,15 +756,25 @@ async function publish() {
     // Images: new ones (data URLs) and ones in a renamed folder become files in this folder.
     const parsed = new DOMParser().parseFromString(`<body>${a.html}</body>`, "text/html");
     let n = 0;
+    const existing = new Set(await store.list(dir));
     async function place(src, stem) {
-      if (src.startsWith(`/${dir}`)) {
+      const own = src.startsWith(`/${dir}`);
+      if (own && existing.has(src.slice(1))) {
         keep.add(src.slice(1));
         return src;
       }
       const isData = src.startsWith("data:");
       const isOld = moved && src.startsWith(`/articles/${oldSlug}/`);
-      if (!isData && !isOld) return src; // external link stays as is
-      const dataUrl = isData ? src : await dataUrlFromSrc(src);
+      if (!isData && !isOld && !own) return src; // external link stays as is
+      // A path into this folder whose file is gone (the article was deleted after this text was
+      // written) gets uploaded again if the browser can still fetch it; otherwise stop here
+      // instead of publishing a page with broken images.
+      let dataUrl;
+      try {
+        dataUrl = isData ? src : await dataUrlFromSrc(src);
+      } catch {
+        throw new Error(`Gambar ${src.split("/").pop()} sudah tidak ada di server (artikelnya pernah dihapus). Hapus gambar itu dari editor, sisipkan ulang, lalu publikasikan lagi.`);
+      }
       const path = `${dir}${stem}-${rand()}-${++n}.${extOf(dataUrl)}`;
       changes.push({ path, base64: dataUrl.split(",")[1] });
       keep.add(path);
@@ -779,7 +790,7 @@ async function publish() {
     changes.push({ path: dir + "index.html", base64: textToB64(renderArticlePage(article)) });
 
     // Files no longer used: leftovers in this folder, and the whole old folder after a rename.
-    for (const f of await store.list(dir)) if (!keep.has(f)) changes.push({ path: f, delete: true });
+    for (const f of existing) if (!keep.has(f)) changes.push({ path: f, delete: true });
     if (moved) for (const f of await store.list(`articles/${oldSlug}/`)) changes.push({ path: f, delete: true });
 
     const entry = { slug: article.slug, title: article.title, excerpt: article.excerpt, cover: article.cover, lang: article.lang, date: article.date, updated: article.updated };

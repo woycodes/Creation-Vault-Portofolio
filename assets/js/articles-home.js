@@ -1,4 +1,5 @@
-// Homepage articles carousel. Shows the section and the nav link only when articles exist.
+// Homepage articles carousel. Shows only articles in the page's language, and shows the section
+// and the nav link only when there is at least one.
 // Every 5 s it slides one card; after more than two full rounds it reshuffles and shows a
 // new random set. Pauses on hover/focus, while the tab is hidden, and under reduced motion.
 (function () {
@@ -14,6 +15,7 @@
   const [prevBtn, nextBtn] = section.querySelectorAll(".news__btn");
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+  let everything = [];
   let all = [];
   let set = [];
   let index = 0;
@@ -92,15 +94,21 @@
   section.addEventListener("focusin", () => (paused = true));
   section.addEventListener("focusout", () => (paused = false));
   window.addEventListener("resize", () => move(Math.min(index, positions() - 1)));
-  document.addEventListener("cv-lang", render);
-
-  CVArticles.load().then((list) => {
-    all = list.filter((a) => a && a.slug && a.title);
-    if (!all.length) return;
-    section.hidden = false;
-    if (nav) nav.hidden = false;
+  function useLang() {
+    all = CVArticles.inLang(everything, CVArticles.lang());
+    const has = all.length > 0;
+    section.hidden = !has;
+    if (nav) nav.hidden = !has;
+    if (!has) return clearInterval(timer);
     set = shuffle(all).slice(0, SET_SIZE);
+    rounds = 0;
     render();
     schedule();
+  }
+  document.addEventListener("cv-lang", useLang);
+
+  CVArticles.load().then((list) => {
+    everything = list.filter((a) => a && a.slug && a.title);
+    useLang();
   });
 })();

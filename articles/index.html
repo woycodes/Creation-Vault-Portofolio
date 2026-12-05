@@ -24,38 +24,29 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/css/article.css?v=20261205a" />
-  <link rel="stylesheet" href="/assets/css/cards.css?v=20261205a" />
+  <link rel="stylesheet" href="/assets/css/article.css?v=20261205c" />
+  <link rel="stylesheet" href="/assets/css/cards.css?v=20261205c" />
 </head>
 <body>
   <header class="a-bar">
     <a class="a-brand" href="/" aria-label="Creation Vault, home"><span class="logo-lockup" aria-hidden="true"></span></a>
-    <a class="a-link" href="/" id="homeLink">Home</a>
+    <div class="a-bar__end">
+      <button class="a-link a-lang" id="langBtn" type="button" aria-label="Ganti bahasa / Change language">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm7.9 9h-3.4a15.7 15.7 0 0 0-1.4-6.3A8 8 0 0 1 19.9 11ZM12 4c.9 1.2 2.3 3.7 2.5 7h-5C9.7 7.7 11.1 5.2 12 4ZM8.9 4.7A15.7 15.7 0 0 0 7.5 11H4.1a8 8 0 0 1 4.8-6.3ZM4.1 13h3.4a15.7 15.7 0 0 0 1.4 6.3A8 8 0 0 1 4.1 13Zm7.9 7c-.9-1.2-2.3-3.7-2.5-7h5c-.2 3.3-1.6 5.8-2.5 7Zm3.1-.7a15.7 15.7 0 0 0 1.4-6.3h3.4a8 8 0 0 1-4.8 6.3Z"/></svg>
+        <span id="langLabel">EN</span>
+      </button>
+      <a class="a-link" href="/" id="homeLink">Home</a>
+    </div>
   </header>
   <main class="a-list">
     <h1 id="listTitle">Articles</h1>
     <ul class="a-grid" id="grid"></ul>
-    <p class="a-empty" id="empty" hidden>No articles yet.</p>
+    <div class="a-empty" id="empty" hidden>
+      <p id="emptyText">No articles in English yet.</p>
+      <button class="a-link" id="otherLang" type="button" hidden>See articles in Indonesian</button>
+    </div>
   </main>
-  <script src="/assets/js/articles-shared.js?v=20261205a" data-root="/"></script>
-  <script>
-    (async function () {
-      const l = CVArticles.lang();
-      if (l === "id") {
-        document.getElementById("listTitle").textContent = "Artikel";
-        document.getElementById("homeLink").textContent = "Beranda";
-        document.getElementById("empty").textContent = "Belum ada artikel.";
-        document.title = "Artikel · Creation Vault";
-      }
-      const list = await CVArticles.load();
-      const grid = document.getElementById("grid");
-      if (!list.length) return (document.getElementById("empty").hidden = false);
-      list.forEach((a) => {
-        const li = document.createElement("li");
-        li.append(CVArticles.card(a, l));
-        grid.append(li);
-      });
-    })();
-  </script>
+  <script src="/assets/js/articles-shared.js?v=20261205c" data-root="/"></script>
+  <script src="/assets/js/articles-list.js?v=20261205c"></script>
 </body>
 </html>

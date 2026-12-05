@@ -52,5 +52,10 @@
     return link;
   }
 
-  window.CVArticles = { load, card, fmtDate, lang };
+  // Articles show only in their own language. Entries without one predate the field and are Indonesian.
+  function inLang(list, l) {
+    return list.filter((a) => (a.lang === "en" ? "en" : "id") === l);
+  }
+
+  window.CVArticles = { load, card, fmtDate, lang, inLang };
 })();
