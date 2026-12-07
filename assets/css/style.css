@@ -916,3 +916,5 @@ p { margin: 0; }
 
 /* "Discuss" and "More about" links under each service. */
 .feature__links { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 0; }
+.footer__mail { width: 100%; max-width: 1400px; margin: 16px auto 0; padding: 0 8px; font-size: 14px; color: var(--ink-soft); }
+.footer__mail a { color: var(--navy); font-weight: 600; text-underline-offset: 3px; }
