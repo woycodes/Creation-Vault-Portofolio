@@ -81,8 +81,8 @@
         </div>
       </div>
       <a class="nav__link" href="#spotify">Spotify Playlist</a>
-      <!-- Shown by articles-home.js once at least one article is published. -->
-      <a class="nav__link" id="navArticles" href="articles/" hidden data-en="Articles">Artikel</a>
+      <!-- Visible in the raw HTML for crawlers; articles-home.js hides it when the chosen language has no articles. -->
+      <a class="nav__link" id="navArticles" href="articles/" data-en="Articles">Artikel</a>
       <!-- Hidden until real prices exist: remove "hidden" here and on #harga together. -->
       <a class="nav__link" href="#harga" hidden data-en="Pricing">Harga</a>
       <a class="nav__link" href="#kontak" data-en="Consultation">Konsultasi</a>
@@ -244,7 +244,7 @@
         <h2 data-en="Our work released on Spotify">Karya kami yang di rilis di Spotify</h2>
         <p class="releases__lead" data-en="Our work is out on many digital music platforms and has passed">Karya kami sudah di rilis di berbagai macam Digital Music Platform dan mendapatkan lebih dari</p>
         <p class="releases__stat">
-          <span class="count" data-count-to="67000" aria-hidden="true">0</span><span class="count__plus" aria-hidden="true">+</span>
+          <span class="count" data-count-to="67000" aria-hidden="true">67.000</span><span class="count__plus" aria-hidden="true">+</span>
           <span class="sr-only" data-en="more than 67,000 total streams">lebih dari 67.000 total stream</span>
         </p>
         <p class="releases__unit" aria-hidden="true" data-en="total streams!">total stream!</p>
@@ -413,7 +413,7 @@
 
   <script src="assets/js/audio.js?v=20261205c" defer></script>
   <script src="assets/js/nebula.js?v=20261205c" defer></script>
-  <script src="assets/js/main.js?v=20261205c" defer></script>
+  <script src="assets/js/main.js?v=20261207a" defer></script>
   <script src="assets/js/articles-shared.js?v=20261205c" data-root="" defer></script>
   <script src="assets/js/articles-home.js?v=20261205c" defer></script>
 </body>
