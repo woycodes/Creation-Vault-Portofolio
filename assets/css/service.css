@@ -1,0 +1,9 @@
+/* Service pages (/mixing-mastering/, /music-production/, /custom-bgm/): built on article.css. */
+.s-lead { margin: 0 0 32px; font-size: clamp(19px, 2.2vw, 22px); line-height: 1.55; color: var(--ink-soft); }
+.s-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 28px 0 0; }
+.s-mail { font-weight: 600; }
+.s-demo { margin: 1.2em 0 1.6em; }
+.s-demo p { margin: 0 0 8px; }
+.s-demo audio { display: block; width: 100%; min-height: var(--tap); margin: 0 0 12px; }
+.s-more { display: flex; flex-wrap: wrap; gap: 8px 20px; }
+.s-note { font-size: 14px; color: var(--ink-soft); }
