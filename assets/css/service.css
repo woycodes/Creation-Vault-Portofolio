@@ -1,9 +1,90 @@
-/* Service pages (/mixing-mastering/, /music-production/, /custom-bgm/): built on article.css. */
-.s-lead { margin: 0 0 32px; font-size: clamp(19px, 2.2vw, 22px); line-height: 1.55; color: var(--ink-soft); }
-.s-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; margin: 28px 0 0; }
-.s-mail { font-weight: 600; }
-.s-demo { margin: 1.2em 0 1.6em; }
-.s-demo p { margin: 0 0 8px; }
-.s-demo audio { display: block; width: 100%; min-height: var(--tap); margin: 0 0 12px; }
-.s-more { display: flex; flex-wrap: wrap; gap: 8px 20px; }
-.s-note { font-size: 14px; color: var(--ink-soft); }
+/* Service pages (/mixing-mastering/, /music-production/, /custom-bgm/).
+   Built on article.css (palette, type, top bar) and player.css (the homepage demo player). */
+
+/* Top: what the service is, beside the player that proves it. */
+.s-hero {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: clamp(40px, 7vw, 88px) var(--gutter) clamp(48px, 7vw, 96px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 540px);
+  gap: clamp(32px, 6vw, 88px);
+  align-items: center;
+}
+.s-kicker { margin: 0 0 14px; font-size: 15px; font-weight: 600; }
+.s-kicker a { color: var(--ink-soft); text-decoration: none; }
+.s-kicker a:hover { color: var(--navy); text-decoration: underline; text-underline-offset: 4px; }
+.s-hero h1 { margin: 0 0 20px; font-size: clamp(40px, 5.6vw, 68px); line-height: 1.02; letter-spacing: -0.04em; font-weight: 800; }
+.s-lead { margin: 0 0 24px; max-width: 520px; font-size: clamp(18px, 1.9vw, 21px); line-height: 1.55; color: var(--ink-soft); }
+
+/* Bullets: the homepage's small peach squares. */
+.s-points { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; font-size: 17px; line-height: 1.5; }
+.s-points li { display: flex; gap: 12px; align-items: baseline; }
+.s-points li::before {
+  content: "";
+  flex: none;
+  width: 9px; height: 9px;
+  background: var(--peach);
+  box-shadow: inset 0 0 0 1.5px var(--navy);
+  transform: translateY(-1px);
+}
+
+.s-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin: 32px 0 0; }
+.s-cta .article-btn { margin: 0; }
+.s-mail { display: inline-flex; align-items: center; min-height: var(--tap); font-weight: 600; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; overflow-wrap: anywhere; }
+
+.s-hero__player { justify-self: end; }
+
+/* Reading column below the hero. */
+.s-body { max-width: 760px; margin: 0 auto; padding: 0 var(--gutter) clamp(56px, 8vw, 96px); }
+.s-block { padding: 40px 0; border-top: 1px solid var(--navy-10); }
+.s-block h2 { margin: 0 0 14px; font-size: clamp(24px, 2.6vw, 30px); line-height: 1.2; letter-spacing: -0.02em; }
+.s-block p { margin: 0 0 12px; }
+.s-note { font-size: 15px; color: var(--ink-soft); }
+
+.s-demos { margin: 20px 0 0; display: grid; gap: 16px; }
+.s-demos > div { padding: 18px 20px; border-radius: 16px; background: var(--navy-06); }
+.s-demos dt { font-weight: 700; line-height: 1.35; }
+.s-demos dt span { display: block; font-size: 14px; font-weight: 500; color: var(--ink-soft); }
+.s-demos dd { margin: 8px 0 0; font-size: 16px; line-height: 1.6; }
+
+/* Steps: numbers in the pixel face, like the Before/After switch. */
+.s-steps { list-style: none; counter-reset: step; margin: 8px 0 0; padding: 0; display: grid; gap: 14px; }
+.s-steps li { counter-increment: step; display: grid; grid-template-columns: 36px 1fr; gap: 14px; align-items: baseline; }
+.s-steps li::before {
+  content: counter(step, decimal-leading-zero);
+  font-family: var(--pixel);
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.s-quote { margin: 0; padding: 40px 0; border-top: 1px solid var(--navy-10); }
+.s-quote blockquote { margin: 0 0 12px; font-size: clamp(22px, 2.6vw, 28px); font-weight: 600; line-height: 1.35; letter-spacing: -0.01em; }
+.s-quote figcaption { font-size: 15px; color: var(--ink-soft); }
+.s-quote figcaption strong { color: var(--navy); }
+
+/* Closing call: the navy card echoes the homepage contact block. */
+.s-final { margin-top: 16px; padding: clamp(28px, 5vw, 48px); border-radius: 32px; background: var(--navy); color: var(--white); }
+.s-final h2 { margin: 0 0 10px; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.1; letter-spacing: -0.03em; }
+.s-final p { margin: 0; color: #dfe2ea; }
+.s-final .article-btn { background: var(--peach); color: var(--navy) !important; }
+.s-final .article-btn:hover { background: var(--white); }
+.s-final .s-mail { color: var(--white); }
+.s-final :focus-visible { outline-color: var(--peach); }
+
+.s-foot { max-width: 760px; margin: 0 auto; padding: 0 var(--gutter) 56px; }
+.s-foot__label { margin: 0 0 10px; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+.s-foot__links { display: flex; flex-wrap: wrap; gap: 10px; }
+.s-foot__small { margin: 28px 0 0; font-size: 14px; color: var(--ink-soft); }
+.s-foot__small a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--navy); font-weight: 600; }
+
+@media (max-width: 1024px) {
+  .s-hero { grid-template-columns: 1fr; }
+  .s-hero__player { justify-self: stretch; max-width: none; }
+}
+@media (max-width: 560px) {
+  .s-cta { flex-direction: column; align-items: stretch; }
+  .s-cta .article-btn { justify-content: center; }
+  .s-block { padding: 32px 0; }
+  .s-final { border-radius: 24px; }
+}

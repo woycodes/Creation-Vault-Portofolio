@@ -40,10 +40,11 @@
   <meta name="twitter:image" content="https://www.creationvault.art/assets/img/og-banner.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Silkscreen&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/assets/css/article.css?v=20261205f" />
   <link rel="stylesheet" href="/assets/css/cards.css?v=20261205c" />
-  <link rel="stylesheet" href="/assets/css/service.css?v=20261207a" />
+  <link rel="stylesheet" href="/assets/css/player.css?v=20261207a" />
+  <link rel="stylesheet" href="/assets/css/service.css?v=20261207b" />
 </head>
 <body>
   <header class="a-bar">
@@ -57,74 +58,124 @@
     </div>
   </header>
 
-  <main class="a-main">
-    <article class="a-article">
-      <p class="a-meta" data-en="Creation Vault service">Layanan Creation Vault</p>
-      <h1>Music Production</h1>
-      <p class="s-lead" data-en="What you imagine can become a real symphony! We make sure your music is on fire.">Apa yang kamu bayangkan bisa jadi alunan simfoni beneran! Kita pastikan musikmu berapi-api.</p>
-      <div class="a-body">
-        <h2 data-en="What we do">Yang kami kerjakan</h2>
-        <ul>
-          <li data-en="Sound quality that&#x27;s guaranteed great">Kualitas suaranya pasti keren</li>
-          <li data-en="Not just a track: full songwriting with a story">Bukan sekedar lagu, full song writing dengan cerita</li>
-          <li data-en="Your assembled ideas become a masterpiece">Rakitan idemu adalah mahakarya</li>
+  <main>
+    <section class="s-hero">
+      <div class="s-hero__text">
+        <p class="s-kicker"><a href="/#layanan" data-en="Creation Vault services">Layanan Creation Vault</a></p>
+        <h1>Music Production</h1>
+        <p class="s-lead" data-en="What you imagine can become a real symphony! We make sure your music is on fire.">Apa yang kamu bayangkan bisa jadi alunan simfoni beneran! Kita pastikan musikmu berapi-api.</p>
+        <ul class="s-points">
+            <li data-en="Sound quality that&#x27;s guaranteed great">Kualitas suaranya pasti keren</li>
+            <li data-en="Not just a track: full songwriting with a story">Bukan sekedar lagu, full song writing dengan cerita</li>
+            <li data-en="Your assembled ideas become a masterpiece">Rakitan idemu adalah mahakarya</li>
         </ul>
+        <div class="s-cta">
+          <a class="article-btn" href="https://wa.me/6285926517005?text=Halo%20Creation%20Vault%2C%20saya%20ingin%20memesan%20layanan%20audio." target="_blank" rel="noopener" data-en="Chat on WhatsApp">Chat lewat WhatsApp</a>
+          <a class="s-mail" href="mailto:creationvaultteam@gmail.com">creationvaultteam@gmail.com</a>
+        </div>
+      </div>
+        <div class="panel s-hero__player" data-tracks="ohkamu whatami">
+          <canvas class="panel__eq" aria-hidden="true"></canvas>
+          <div class="tracks">
+            <button class="track" data-play="ohkamu">
+              <span class="track__btn" aria-hidden="true"><span class="play-ico"></span></span>
+              <span class="track__meta"><strong>Caby - OH KAMU</strong><small>Prod By WOY</small></span>
+              <span class="track__time" data-length="138">2:18</span>
+              <span class="track__bar" aria-hidden="true"></span>
+            </button>
+            <button class="track" data-play="whatami">
+              <span class="track__btn" aria-hidden="true"><span class="play-ico"></span></span>
+              <span class="track__meta"><strong>What Am I To You</strong><small>anak baek, LuminiX, Akmal</small></span>
+              <span class="track__time" data-length="161">2:41</span>
+              <span class="track__bar" aria-hidden="true"></span>
+            </button>
+          </div>
+          <p class="panel__status" role="status" aria-live="polite"></p>
+        </div>
+    </section>
 
-        <h2 data-en="Example work">Contoh karya</h2>
+    <div class="s-body">
+      <section class="s-block">
+        <h2 data-en="About the audio examples">Tentang contoh audio</h2>
+        <p class="s-note" data-en="Two full songs produced by Creation Vault.">Dua lagu lengkap hasil produksi Creation Vault.</p>
         <!-- TODO(abdul): deskripsi singkat tiap lagu contoh (genre, peran tim di lagu itu) -->
-      <div class="s-demo">
-        <p data-en="&lt;strong&gt;Caby: OH KAMU (prod. by WOY)&lt;/strong&gt;"><strong>Caby: OH KAMU (prod. by WOY)</strong></p>
-        <audio controls preload="none"><source src="/assets/sounds/oh-kamu.m4a" type="audio/mp4" /></audio>
-        <p class="s-note" data-en="Full song, produced by Creation Vault.">Lagu lengkap, diproduksi oleh Creation Vault.</p>
-      </div>
-      <div class="s-demo">
-        <p data-en="&lt;strong&gt;What Am I To You (anak baek, LuminiX, Akmal)&lt;/strong&gt;"><strong>What Am I To You (anak baek, LuminiX, Akmal)</strong></p>
-        <audio controls preload="none"><source src="/assets/sounds/anak%20baek%2C%20LuminiX%2C%20Akmal%20-%20What%20Am%20I%20To%20You.mp3" type="audio/mpeg" /></audio>
-        <p class="s-note" data-en="Full song, produced by Creation Vault.">Lagu lengkap, diproduksi oleh Creation Vault.</p>
-      </div>
+        <dl class="s-demos">
+            <div>
+              <dt>Caby - OH KAMU <span>Prod By WOY</span></dt>
+              <dd data-en="Full song by Caby, produced by WOY of Creation Vault.">Lagu lengkap oleh Caby, diproduksi oleh WOY dari Creation Vault.</dd>
+            </div>
+            <div>
+              <dt>What Am I To You <span>anak baek, LuminiX, Akmal</span></dt>
+              <dd data-en="Full song by anak baek, LuminiX and Akmal, produced by Creation Vault.">Lagu lengkap oleh anak baek, LuminiX dan Akmal, diproduksi oleh Creation Vault.</dd>
+            </div>
+        </dl>
+      </section>
 
+      <section class="s-block">
         <h2 data-en="Who and what it is for">Untuk siapa dan apa</h2>
-        <p data-en="Original songs from idea to finished track, including songwriting. Example work: &lt;em&gt;OH KAMU&lt;/em&gt; by Caby (prod. by WOY) and &lt;em&gt;What Am I To You&lt;/em&gt; by anak baek, LuminiX and Akmal.">Lagu original dari ide sampai jadi, termasuk penulisan lagu. Contoh karya: <em>OH KAMU</em> oleh Caby (prod. by WOY) dan <em>What Am I To You</em> oleh anak baek, LuminiX dan Akmal.</p>
+        <p data-en="Original songs from idea to finished track, including songwriting.">Lagu original dari ide sampai jadi, termasuk penulisan lagu.</p>
         <!-- TODO(abdul): genre yang biasa diproduksi, apa saja yang termasuk (aransemen, rekaman, lirik, mixing/mastering) dan format hasil -->
+      </section>
 
+      <section class="s-block">
         <h2 data-en="How we work">Proses kerja</h2>
-        <ol>
+        <ol class="s-steps">
           <li data-en="Tell us about your project on WhatsApp, by email, or through the form on the homepage.">Ceritakan kebutuhan proyekmu lewat WhatsApp, email, atau form di halaman utama.</li>
           <li data-en="Talk it through with the Creation Vault team to agree on the direction.">Konsultasi dengan tim Creation Vault untuk menyamakan arah.</li>
           <!-- TODO(abdul): langkah setelah konsultasi (kirim file, pengerjaan, review, revisi, pengiriman hasil, pembayaran) -->
         </ol>
+      </section>
 
+      <section class="s-block">
         <h2 data-en="Pricing and turnaround">Harga dan estimasi durasi</h2>
         <p data-en="Ask about pricing and turnaround when you contact us on WhatsApp or by email.">Tanyakan harga dan estimasi durasi pengerjaan saat konsultasi lewat WhatsApp atau email.</p>
         <!-- TODO(abdul): harga Music Production (mulai dari / per lagu / per menit) -->
         <!-- TODO(abdul): estimasi durasi pengerjaan Music Production dan jumlah revisi standar -->
+      </section>
 
+      <section class="s-block">
         <h2 data-en="What you get">Yang kamu dapat</h2>
-        <ul>
-          <li data-en="Quality and total commitment">Kualitas dan totalitas</li>
-          <li data-en="Free marketing &amp;amp; music distribution consultation (we help until it&#x27;s clear!)*">Gratis konsultasi marketing &amp; distribusi musik (kami bantu sampai clear!)*</li>
-          <li data-en="Unlimited free revisions for loyal customers*">Gratis revisi tanpa batas jika menjadi pelanggan setia*</li>
-          <li data-en="More benefits when you partner with us*">Banyak keuntungan lain jika berpartnership dengan kami*</li>
+        <ul class="s-points">
+            <li data-en="Quality and total commitment">Kualitas dan totalitas</li>
+            <li data-en="Free marketing &amp;amp; music distribution consultation (we help until it&#x27;s clear!)*">Gratis konsultasi marketing &amp; distribusi musik (kami bantu sampai clear!)*</li>
+            <li data-en="Unlimited free revisions for loyal customers*">Gratis revisi tanpa batas jika menjadi pelanggan setia*</li>
+            <li data-en="More benefits when you partner with us*">Banyak keuntungan lain jika berpartnership dengan kami*</li>
         </ul>
         <p class="s-note" data-en="*Terms &amp;amp; conditions apply, depending on the situation.">*Syarat &amp; ketentuan berlaku, menyesuaikan kondisi.</p>
+      </section>
 
-        <h2 data-en="From a client">Kata klien</h2>
+      <figure class="s-quote">
         <blockquote>“dari awal dengerin gw sih udah ngerasa klop banget ama ini beat!”</blockquote>
-        <p class="s-note">$hop, Singer &amp; College Student</p>
+        <figcaption><strong>$hop</strong> · Singer &amp; College Student</figcaption>
+      </figure>
 
-        <h2 data-en="Order or ask first">Pesan atau tanya dulu</h2>
+      <section class="s-final">
+        <h2 data-en="Got a project? Let's talk!">Punya proyek? Ayo ngobrol!</h2>
+        <p data-en="Tell us what you need and we reply on WhatsApp or by email.">Ceritakan kebutuhanmu, kami balas lewat WhatsApp atau email.</p>
         <div class="s-cta">
           <a class="article-btn" href="https://wa.me/6285926517005?text=Halo%20Creation%20Vault%2C%20saya%20ingin%20memesan%20layanan%20audio." target="_blank" rel="noopener" data-en="Chat on WhatsApp">Chat lewat WhatsApp</a>
-          <a class="a-link" href="/#produksi" data-en="Hear the demos on the homepage">Dengarkan demo di halaman utama</a>
+          <a class="s-mail" href="mailto:creationvaultteam@gmail.com">creationvaultteam@gmail.com</a>
         </div>
-        <p><span data-en="Email:">Email:</span> <a class="s-mail" href="mailto:creationvaultteam@gmail.com">creationvaultteam@gmail.com</a></p>
-      </div>
-    </article>
+      </section>
+    </div>
   </main>
 
-  <footer class="a-foot">
-    <p class="s-more"><span data-en="Other services:">Layanan lain:</span> <a href="/mixing-mastering/">Mixing &amp; Mastering</a> <a href="/custom-bgm/">Custom BGM</a> <a href="/articles/" data-en="Articles">Artikel</a> <a href="/ai.md" data-en="Fact sheet">Ringkasan fakta</a></p>
+  <footer class="s-foot">
+    <p class="s-foot__label" data-en="Other services">Layanan lain</p>
+    <nav class="s-foot__links" aria-label="Layanan lain">
+      <a class="a-link" href="/mixing-mastering/">Mixing &amp; Mastering</a> <a class="a-link" href="/custom-bgm/">Custom BGM</a>
+    </nav>
+    <p class="s-foot__small"><a href="/articles/" data-en="Articles">Artikel</a> · <a href="/ai.md" data-en="Fact sheet">Ringkasan fakta</a> · © 2026 Creation Vault</p>
   </footer>
+
+  <div class="now" id="nowPlaying" aria-live="polite">
+    <div class="now__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <span class="now__title"></span>
+    <button class="now__stop" aria-label="Hentikan audio">■</button>
+  </div>
+
+  <script src="/assets/js/audio.js?v=20261207a"></script>
+  <script src="/assets/js/player.js?v=20261207a"></script>
   <script src="/assets/js/page-lang.js?v=20261207a"></script>
 </body>
 </html>

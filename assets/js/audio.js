@@ -11,32 +11,32 @@
   const FILE_TRACKS = {
     ohkamu: {
       title: "Caby - OH KAMU (Prod By WOY)",
-      versions: { main: ["assets/sounds/oh-kamu.m4a", "assets/sounds/Caby - OH KAMU (Prod By WOY) .wav"] },
+      versions: { main: ["/assets/sounds/oh-kamu.m4a", "/assets/sounds/Caby - OH KAMU (Prod By WOY) .wav"] },
     },
     whatami: {
       title: "anak baek, LuminiX, Akmal - What Am I To You",
-      versions: { main: ["assets/sounds/anak baek, LuminiX, Akmal - What Am I To You.mp3"] },
+      versions: { main: ["/assets/sounds/anak baek, LuminiX, Akmal - What Am I To You.mp3"] },
     },
     dark: {
       title: "Dark Orchestra (Stein von Astran Ending Screen)",
-      versions: { main: ["assets/sounds/Dark Orchestra (Stein Von Astran Ending Screen).mp3"] },
+      versions: { main: ["/assets/sounds/Dark Orchestra (Stein Von Astran Ending Screen).mp3"] },
     },
     memories: {
       title: "Past Memories (Lo-fi/Chill Beat)",
-      versions: { main: ["assets/sounds/Past Memories.mp3"] },
+      versions: { main: ["/assets/sounds/Past Memories.mp3"] },
     },
     kokoro: {
       title: "Buono! - Kokoro no Tamago (Mega Fan Cover 28 Vtubers)",
       versions: {
-        before: ["assets/sounds/kokoro-before-30s.m4a", "assets/sounds/kokoro-before-30s.wav"],
-        after: ["assets/sounds/kokoro-after-30s.m4a", "assets/sounds/kokoro-after-30s.wav"],
+        before: ["/assets/sounds/kokoro-before-30s.m4a", "/assets/sounds/kokoro-before-30s.wav"],
+        after: ["/assets/sounds/kokoro-after-30s.m4a", "/assets/sounds/kokoro-after-30s.wav"],
       },
     },
     souls: {
       title: "Melissa McCarthy - Poor Unfortunate Souls (Sergie Vergio Cover)",
       versions: {
-        before: ["assets/sounds/souls-before-30s.m4a", "assets/sounds/souls-before-30s.wav"],
-        after: ["assets/sounds/souls-after-30s.m4a", "assets/sounds/souls-after-30s.wav"],
+        before: ["/assets/sounds/souls-before-30s.m4a", "/assets/sounds/souls-before-30s.wav"],
+        after: ["/assets/sounds/souls-after-30s.m4a", "/assets/sounds/souls-after-30s.wav"],
       },
     },
   };
