@@ -23,6 +23,7 @@ WhatsApp: https://wa.me/6285926517005
 Email: creationvaultteam@gmail.com
 Instagram: https://instagram.com/creationvault.art
 Discord: https://discord.gg/B3VykCjnA
+X (Twitter): https://www.x.com/creationvaultx
 
 ## Frequently asked questions
 
