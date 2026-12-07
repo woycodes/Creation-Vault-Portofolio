@@ -796,7 +796,7 @@ async function publish() {
     const entry = { slug: article.slug, title: article.title, excerpt: article.excerpt, cover: article.cover, lang: article.lang, date: article.date, updated: article.updated };
     const next = articles.filter((x) => x.slug !== a.slug && x.slug !== oldSlug).concat(entry).sort((x, y) => (y.date || "").localeCompare(x.date || ""));
     changes.push({ path: "articles/index.json", base64: textToB64(JSON.stringify({ articles: next }, null, 2) + "\n") });
-    changes.push(sitemapChange(next));
+    changes.push(await sitemapChange(next));
 
     const publishedDraft = draftId;
     changes.push(...(await draftCleanupChanges(publishedDraft)));
@@ -825,13 +825,25 @@ async function publish() {
   }
 }
 
-// sitemap.xml for search engines: the homepage, the article list and every article.
+// sitemap.xml for search engines. The dashboard owns the article entries and the lastmod of
+// /articles/; every other entry (homepage, service pages) is kept exactly as it is in the file.
 // Rewritten in the same commit whenever the article list changes.
-function sitemapChange(list) {
+async function sitemapChange(list) {
   const day = (iso) => (iso || new Date().toISOString()).slice(0, 10);
-  const newest = list.reduce((m, a) => ((a.updated || a.date || "") > m ? a.updated || a.date : m), "");
   const url = (loc, mod) => `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${day(mod)}</lastmod>\n  </url>`;
-  const body = [url(`${SITE}/`, newest), url(`${SITE}/articles/`, newest), ...list.map((a) => url(`${SITE}/articles/${encodeURIComponent(a.slug)}/`, a.updated || a.date))];
+  const listPage = `${SITE}/articles/`;
+  let old = "";
+  try { old = (await store.read("sitemap.xml")) || ""; } catch {}
+  const oldList = (old.match(new RegExp(`<loc>${listPage}</loc>\\s*<lastmod>([^<]+)</lastmod>`)) || [])[1] || "";
+  const kept = (old.match(/  <url>[\s\S]*?<\/url>/g) || []).filter((b) => {
+    const loc = (b.match(/<loc>([^<]+)<\/loc>/) || [])[1] || "";
+    return !loc.startsWith(listPage);
+  });
+  if (!kept.length) kept.push(url(`${SITE}/`));
+  const newest = list.reduce((m, a) => ((a.updated || a.date || "") > m ? a.updated || a.date : m), "");
+  // The list page changes when an article does; keep a later date set by hand for its own markup.
+  const listMod = [newest.slice(0, 10), oldList].sort().pop() || undefined;
+  const body = [...kept, url(listPage, listMod), ...list.map((a) => url(`${SITE}/articles/${encodeURIComponent(a.slug)}/`, a.updated || a.date))];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body.join("\n")}\n</urlset>\n`;
   return { path: "sitemap.xml", base64: textToB64(xml) };
 }
@@ -852,7 +864,7 @@ async function removeArticle(a) {
     const changes = (await store.list(`articles/${a.slug}/`)).map((path) => ({ path, delete: true }));
     const next = articles.filter((x) => x.slug !== a.slug);
     changes.push({ path: "articles/index.json", base64: textToB64(JSON.stringify({ articles: next }, null, 2) + "\n") });
-    changes.push(sitemapChange(next));
+    changes.push(await sitemapChange(next));
     await store.commit(changes, `Delete article: ${a.title}`);
     articles = next;
     if (current && current.originalSlug === a.slug) {

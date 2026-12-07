@@ -5,7 +5,7 @@ Static site (index.html, assets/css, assets/js). Preview with `python3 scripts/s
 ## Articles and dashboard
 
 - `/articles/<slug>/` pages, `articles/index.json` and article images are written by the hidden `/dashboard/` (keyword gate). On the live site the dashboard commits to `main` through the GitHub API, so `articles/` changes on the remote without this laptop: always `git pull --rebase` before pushing, and never commit test articles made locally (reset `articles/index.json` to `{"articles": []}`).
-- `sitemap.xml` (homepage, /articles/ and every article) is rewritten by the dashboard in the same commit whenever the article list changes; `robots.txt` points to it. Search Console must use the www property (the apex redirects to www).
+- `sitemap.xml`: the dashboard rewrites the article entries and the /articles/ lastmod in the same commit whenever the article list changes, and keeps every other entry (homepage, service pages) as it is. Edit those by hand with the real change date; `robots.txt` points to it. Search Console must use the www property (the apex redirects to www).
 - `drafts/` holds article drafts saved from the dashboard, AES-GCM encrypted with the dashboard key (the repo is public). The dashboard also keeps drafts in the browser's IndexedDB, so an offline save is sent once the connection returns. Never commit drafts made while testing locally.
 - `encryption/` (keyword, vault script, token guide in its README) is gitignored and must never be pushed. The keyword must never appear in tracked files; `dashboard/vault.json` holds only the encrypted check and token.
 
