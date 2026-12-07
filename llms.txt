@@ -1,0 +1,21 @@
+# Creation Vault
+
+> Creation Vault is an audio studio team for musicians, VTubers, content creators, game developers and filmmakers. Services: mixing & mastering, music production (full songwriting), and custom background music (BGM). The site is in Indonesian, with English available through the language switch.
+
+Contact: WhatsApp https://wa.me/6285926517005 or email creationvaultteam@gmail.com.
+
+## Fact sheet
+
+- [ai.md](https://www.creationvault.art/ai.md): one-page summary of services, contact and common questions, in plain text
+
+## Services
+
+- [Mixing & Mastering](https://www.creationvault.art/mixing-mastering/): mixing and mastering for cover and original music, with before/after examples
+- [Music Production](https://www.creationvault.art/music-production/): songs produced from an idea to a finished track, including songwriting
+- [Custom BGM](https://www.creationvault.art/custom-bgm/): original music for YouTube, social media, games, ads and brands
+
+## More
+
+- [Homepage](https://www.creationvault.art/): all services, demos, client quotes and contact form
+- [Articles](https://www.creationvault.art/articles/): articles about music, VTubers and audio production, in Indonesian and English
+- [Spotify playlist](https://open.spotify.com/playlist/4H1C8DFeVMDkgfle3dFp4M): released work
