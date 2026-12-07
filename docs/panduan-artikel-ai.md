@@ -9,10 +9,16 @@ Isi panduan:
 
 1. Tentang Creation Vault dan topik artikel
 2. Aturan menulis
-3. Struktur artikel (wajib, urutannya tetap)
-4. Format HTML
-5. Format DOCX
-6. Cek sebelum menyerahkan file
+3. Sistem keyword (SEO dan GEO)
+4. Struktur artikel (wajib, urutannya tetap)
+5. Format HTML
+6. Format DOCX
+7. Cek sebelum menyerahkan file
+
+File yang diserahkan untuk setiap artikel:
+
+- artikelnya: `creationvault-<topik>-id.html` atau `.docx`
+- lembar keyword-nya: `creationvault-<topik>-id.keywords.md` (lihat bagian 3)
 
 ---
 
@@ -29,7 +35,7 @@ Topik yang cocok:
 - audio untuk game, film, dan konten video
 
 Setiap artikel harus terhubung ke dunia audio atau musik, dan selalu ditutup dengan ajakan ke
-Creation Vault (lihat bagian 3, blok 10).
+Creation Vault (lihat bagian 4, blok 11).
 
 Bahasa: satu file untuk satu bahasa. Kalau artikel dibuat dalam dua bahasa, buat dua file
 (Indonesia dan Inggris) dengan struktur, gambar, angka, dan sumber yang sama, hanya teksnya
@@ -69,21 +75,145 @@ Hindari (ini ciri tulisan AI):
 
 Panjang isi: 900 sampai 1.500 kata. Waktu baca sekitar 5 sampai 7 menit.
 
-## 3. Struktur artikel (wajib, urutannya tetap)
+## 3. Sistem keyword (SEO dan GEO)
+
+SEO membuat artikel ditemukan di Google dan Bing. GEO (Generative Engine Optimization) membuat
+isi artikel mudah dikutip oleh mesin jawaban AI seperti Google AI Overviews, ChatGPT,
+Perplexity, dan Copilot. Keduanya dimulai dari keyword yang dipilih sebelum menulis, lalu
+ditempatkan di posisi yang tetap.
+
+### 3.1 Lima jenis keyword
+
+Tentukan semua keyword ini sebelum menulis satu kalimat pun.
+
+| Jenis | Jumlah | Isi | Contoh (topik VTuber musik) |
+|-------|--------|-----|-----------------------------|
+| Keyword utama | 1 | Frasa 2-5 kata yang paling mungkin diketik pembaca untuk topik ini, dalam bahasa artikel. | `vtuber musik indonesia` |
+| Keyword pendukung | 3-6 | Variasi, sinonim, dan frasa terkait yang lebih spesifik. | `penyanyi vtuber`, `lagu original vtuber`, `vtuber rilis album` |
+| Keyword pertanyaan | 3-5 | Pertanyaan nyata yang diketik orang. Ini bahan judul bagian dan blok Tanya jawab. | `bagaimana cara vtuber merilis lagu?` |
+| Keyword entitas | 5-10 | Nama orang, grup, agensi, label, lagu, platform, tempat, dan acara, ditulis persis sesuai nama resminya. | `Hoshimachi Suisei`, `Nippon Budokan`, `Spotify` |
+| Keyword layanan | 1-2 | Layanan Creation Vault yang paling dekat dengan topik, untuk tautan internal. | `produksi musik`, `mixing dan mastering` |
+
+Cara memilih:
+
+- Cari di Google: saran pencarian (autocomplete), kotak "Orang lain juga bertanya", dan
+  "Penelusuran terkait" di bawah hasil. Google Trends untuk membandingkan dua frasa.
+- Riset terpisah untuk tiap bahasa. Keyword bahasa Inggris bukan terjemahan kata per kata dari
+  keyword bahasa Indonesia, tapi frasa yang benar-benar diketik pembaca berbahasa Inggris
+  (`indonesian vtuber singers`, bukan `vtuber music indonesia`).
+- Pilih frasa yang cocok dengan maksud pembaca. Artikel informasi memakai keyword informasi
+  ("apa", "bagaimana", "daftar", "tren"), bukan keyword belanja ("harga jasa mixing").
+- **Jangan mengarang angka volume pencarian.** Kalau tidak punya akses ke data volume, tulis
+  "perkiraan" di lembar keyword.
+
+### 3.2 Posisi keyword (wajib)
+
+| Tempat | Aturan |
+|--------|--------|
+| Judul (blok 1) | Memuat keyword utama, sebaiknya di awal. Tetap kalimat yang enak dibaca. |
+| Alamat (slug) | 3-6 kata dari keyword utama, huruf kecil, dipisah tanda hubung, tanpa kata sambung. Contoh `vtuber-musik-indonesia-2026`. Tulis di lembar keyword; admin mengisinya di kolom Alamat dashboard. |
+| Ringkasan (blok 2) | Memuat keyword utama dan satu keyword pendukung. 155 karakter pertama harus sudah lengkap maknanya, karena Google memotong sekitar di situ. |
+| Paragraf pembuka (blok 4) | Keyword utama muncul di kalimat pertama atau kedua (dalam 100 kata pertama). |
+| Judul bagian (`<h2>`) | Minimal dua judul bagian memuat keyword pendukung atau keyword pertanyaan. |
+| Teks alt gambar | Jelaskan isi gambar dan sebut nama entitas di dalamnya. Keyword hanya kalau memang sesuai gambar. |
+| Keterangan grafik | Sebut topik dan tahun data, misalnya "Gambar 1. Subscriber YouTube 5 VTuber musik Indonesia, Desember 2026." |
+| Tabel | Judul kolom memakai istilah yang dipakai pembaca (keyword pendukung atau entitas). |
+| Tanya jawab (blok 10) | Setiap pertanyaan diambil dari keyword pertanyaan. |
+| Tautan internal (blok 11) | Satu tautan ke halaman layanan yang cocok, dengan teks tautan berisi keyword layanan. |
+
+Halaman layanan untuk tautan internal:
+
+- Mixing dan mastering: `https://www.creationvault.art/mixing-mastering/`
+- Produksi musik: `https://www.creationvault.art/music-production/`
+- Custom BGM: `https://www.creationvault.art/custom-bgm/`
+- Halaman kontak (tombol ajakan): `https://www.creationvault.art/contact/`
+
+Kepadatan: keyword utama ditulis utuh 3-6 kali per 1.000 kata, sisanya pakai variasi dari
+keyword pendukung. Jangan menumpuk keyword: tidak ada kalimat yang dibuat hanya untuk memuat
+keyword, dan frasa yang sama tidak muncul di dua kalimat berturut-turut. Jangan memakai
+`<meta name="keywords">`; Google tidak membacanya dan dashboard membuangnya.
+
+### 3.3 Aturan GEO: tulisan yang mudah dikutip AI
+
+Mesin jawaban AI mengambil potongan kalimat, bukan seluruh artikel. Jadi setiap potongan harus
+bisa berdiri sendiri.
+
+- **Jawaban dulu.** Kalimat pertama di bawah setiap judul bagian langsung menjawab judul itu
+  dalam 1-2 kalimat (sekitar 40-60 kata). Penjelasan dan cerita menyusul sesudahnya.
+- **Kalimat berdiri sendiri.** Sebut nama lengkapnya, bukan "dia", "grup ini", atau "hal
+  tersebut", di kalimat yang memuat fakta penting. Contoh: "Hoshimachi Suisei menggelar konser
+  solo di Nippon Budokan pada 2025", bukan "Ia tampil di sana pada 2025".
+- **Fakta lengkap dalam satu kalimat:** angka, satuan, waktu, dan sumber. Contoh: "Menurut
+  laporan IFPI 2026, pendapatan streaming musik global naik X% pada 2025." (X diisi angka dari laporannya.)
+- **Definisi singkat** untuk istilah yang mungkin belum dikenal pembaca, dengan pola
+  "X adalah ...". Contoh: "VTuber adalah kreator yang tampil memakai avatar virtual."
+- **Judul bagian berbentuk pertanyaan** boleh dipakai kalau sesuai keyword pertanyaan
+  ("Bagaimana VTuber Indonesia masuk label besar?").
+- **Tanggal data selalu ditulis** ("per Desember 2026"). AI lebih memilih sumber yang jelas
+  waktunya.
+- **Sebut Creation Vault dengan kalimat yang sama** di blok ajakan, supaya mesin pencari dan AI
+  mengenali entitasnya secara konsisten (lihat template di bagian 5).
+- Tabel dan daftar bernomor membantu AI membaca perbandingan. Pakai keduanya untuk data, bukan
+  untuk hiasan.
+
+### 3.4 Lembar keyword (diserahkan bersama artikel)
+
+Buat satu file Markdown untuk setiap artikel, dengan nama `creationvault-<topik>-id.keywords.md`
+(atau `-en`). Isinya tidak dipublikasikan; admin memakainya untuk mengisi alamat (slug) dan
+mengecek artikel.
+
+```markdown
+# Lembar keyword: <judul artikel>
+
+Bahasa: id
+Alamat (slug): vtuber-musik-indonesia-2026
+Maksud pembaca: informasi (ingin tahu siapa saja VTuber Indonesia yang sukses di musik)
+
+## Keyword utama
+vtuber musik indonesia
+
+## Keyword pendukung
+- penyanyi vtuber indonesia
+- lagu original vtuber
+- vtuber rilis album
+
+## Keyword pertanyaan
+- siapa vtuber indonesia yang paling sukses di musik?
+- bagaimana cara vtuber merilis lagu original?
+- apakah vtuber bisa masuk label musik?
+
+## Keyword entitas
+Hololive Indonesia, Kobo Kanaeru, Spotify, YouTube Music, ...
+
+## Keyword layanan dan tautan internal
+produksi musik -> https://www.creationvault.art/music-production/
+
+## Sumber riset keyword
+Google autocomplete, "Orang lain juga bertanya", Google Trends (perkiraan, tanpa data volume)
+
+## Posisi keyword (centang)
+- [x] judul  - [x] ringkasan  - [x] paragraf pembuka  - [x] 2 judul bagian
+- [x] tanya jawab  - [x] tautan internal
+```
+
+## 4. Struktur artikel (wajib, urutannya tetap)
 
 | No | Blok | Isi |
 |----|------|-----|
-| 1 | Judul | 50-90 karakter, menyebut topik dan angka kalau ada. |
-| 2 | Ringkasan | 1-2 kalimat, maksimal 300 karakter. Muncul di kartu artikel dan hasil Google. |
+| 1 | Judul | 50-90 karakter, memuat keyword utama, menyebut angka kalau ada. |
+| 2 | Ringkasan | 1-2 kalimat, maksimal 300 karakter, memuat keyword utama. Muncul di kartu artikel dan hasil Google. |
 | 3 | Cover | Satu gambar lanskap (lebar minimal 1200 px). |
-| 4 | Paragraf pembuka | 1-2 kalimat yang menjelaskan isi artikel. |
+| 4 | Paragraf pembuka | 1-2 kalimat yang langsung menjawab isi artikel, dengan keyword utama. |
 | 5 | Angka utama | 3-4 blok statistik: angka besar, label, keterangan singkat. |
 | 6 | Konteks | 2-3 paragraf, lalu subjudul "Sorotan cepat" (EN: "Quick takeaway") dengan satu paragraf ringkasan. Boleh ada satu gambar pendukung. |
 | 7 | Data | Judul bagian, satu grafik batang dengan keterangan "Gambar 1. ...", lalu satu tabel ringkasan. |
 | 8 | Pembahasan | Judul bagian, lalu 3-10 poin bernomor dengan susunan yang sama (lihat di bawah). |
 | 9 | Penutup | Judul bagian "Penutup: ..." dan 1-2 paragraf. |
-| 10 | Ajakan | Subjudul berupa pertanyaan ke pembaca, satu paragraf tentang layanan Creation Vault, satu tombol ke https://www.creationvault.art/. |
-| 11 | Sumber | Judul "Sumber data" (EN: "Sources"), daftar berpoin: nama sumber, lalu tautannya. |
+| 10 | Tanya jawab | Judul "Tanya jawab" (EN: "FAQ"), lalu 3-5 pertanyaan dari keyword pertanyaan. Tiap pertanyaan subjudul (`<h3>`), jawabannya satu paragraf 2-4 kalimat yang langsung menjawab. |
+| 11 | Ajakan | Subjudul berupa pertanyaan ke pembaca, satu paragraf tentang Creation Vault dengan satu tautan internal ke halaman layanan, satu tombol ke https://www.creationvault.art/contact/. |
+| 12 | Sumber | Judul "Sumber data" (EN: "Sources"), daftar berpoin: nama sumber, lalu tautannya. |
+
+Setiap judul bagian (`<h2>`) dibuka dengan kalimat jawaban (lihat bagian 3.3).
 
 Susunan setiap poin bernomor di blok 8:
 
@@ -116,7 +246,7 @@ Susunan setiap poin bernomor di blok 8:
 
 ---
 
-## 4. Format HTML
+## 5. Format HTML
 
 Dashboard membuang semua CSS, class, warna, script, iframe, video, dan form. Tampilan
 diatur oleh situs. Jadi tulis HTML yang sederhana: hanya elemen di bawah ini.
@@ -230,12 +360,19 @@ Salin template ini, lalu ganti isinya. Jangan ubah urutan bloknya.
   <h2>Penutup: masa depan musik tanpa batas</h2>
   <p>Paragraf penutup.</p>
 
-  <!-- 10: ajakan -->
-  <h3>Kamu VTuber yang ingin bikin musik? Ayo ngobrol!</h3>
-  <p>Creation Vault adalah tim studio audio untuk musisi, VTuber, kreator konten, game developer, dan filmmaker: mixing, mastering, produksi, dan sound design.</p>
-  <p class="article-btn-row"><a class="article-btn" href="https://www.creationvault.art/" target="_blank">Kunjungi Creation Vault</a></p>
+  <!-- 10: tanya jawab, 3-5 pertanyaan dari keyword pertanyaan -->
+  <h2>Tanya jawab</h2>
+  <h3>Siapa VTuber Indonesia yang paling sukses di musik?</h3>
+  <p>Jawaban langsung 2-4 kalimat, dengan nama lengkap, angka, dan tahun data.</p>
+  <h3>Bagaimana cara VTuber merilis lagu original?</h3>
+  <p>Jawaban langsung 2-4 kalimat.</p>
 
-  <!-- 11: sumber -->
+  <!-- 11: ajakan, dengan satu tautan internal ke halaman layanan -->
+  <h3>Kamu VTuber yang ingin bikin musik? Ayo ngobrol!</h3>
+  <p>Creation Vault adalah tim studio audio untuk musisi, VTuber, kreator konten, game developer, dan filmmaker. Kami mengerjakan <a href="https://www.creationvault.art/music-production/">produksi musik</a>, mixing, mastering, dan sound design.</p>
+  <p class="article-btn-row"><a class="article-btn" href="https://www.creationvault.art/contact/">Hubungi Creation Vault</a></p>
+
+  <!-- 12: sumber -->
   <h2>Sumber data</h2>
   <ul>
     <li>Wikipedia, Hoshimachi Suisei: <a href="https://en.wikipedia.org/wiki/Hoshimachi_Suisei">https://en.wikipedia.org/wiki/Hoshimachi_Suisei</a></li>
@@ -247,11 +384,12 @@ Salin template ini, lalu ganti isinya. Jangan ubah urutan bloknya.
 ```
 
 Versi bahasa Inggris memakai template yang sama dengan `lang="en"`, "Quick takeaway",
-"Key works:", "Closing: ...", "Sources", dan tombol "Visit Creation Vault".
+"Key works:", "Closing: ...", "FAQ", "Sources", dan tombol "Contact Creation Vault".
+Keyword versi Inggris diriset sendiri (bagian 3.1), bukan diterjemahkan.
 
 ---
 
-## 5. Format DOCX
+## 6. Format DOCX
 
 File `.docx` harus berisi blok dan urutan yang sama dengan versi HTML. Dashboard membaca
 gaya paragraf Word, bukan huruf atau warnanya, jadi pakai gaya bawaan Word:
@@ -266,11 +404,11 @@ gaya paragraf Word, bukan huruf atau warnanya, jadi pakai gaya bawaan Word:
 | Judul bagian | **Heading 2** |
 | Subjudul, poin `#01 Nama`, "Sorotan cepat" | **Heading 3** |
 | Gambar | paragraf berisi gambar saja, lalu paragraf miring untuk keterangan dan kredit |
-| Grafik | gambar PNG dari grafik (buat dengan aturan grafik di bagian 3, lebar 1520 px), lalu keterangan miring "Gambar 1. ..." |
+| Grafik | gambar PNG dari grafik (buat dengan aturan grafik di bagian 4, lebar 1520 px), lalu keterangan miring "Gambar 1. ..." |
 | Tabel | tabel Word, baris pertama jadi baris judul ("Repeat as header row") |
 | Daftar | gaya **List Bullet** atau **List Number** |
 | Tautan | hyperlink Word ke URL `https://` |
-| Tombol | paragraf berisi satu hyperlink saja dengan teks dalam kurung siku: `[ Kunjungi Creation Vault ]` |
+| Tombol | paragraf berisi satu hyperlink saja dengan teks dalam kurung siku: `[ Hubungi Creation Vault ]` |
 
 Catatan:
 
@@ -359,14 +497,23 @@ p = doc.add_paragraph()
 p.add_run("Karya kunci:").bold = True
 p.add_run(" Judul 1, Judul 2, Judul 3")
 
-# 9-10: penutup dan ajakan
+# 9: penutup
 doc.add_heading("Penutup: masa depan musik tanpa batas", level=2)
 doc.add_paragraph("Paragraf penutup.")
-doc.add_heading("Kamu VTuber yang ingin bikin musik? Ayo ngobrol!", level=3)
-doc.add_paragraph("Creation Vault adalah tim studio audio untuk musisi, VTuber, kreator konten, game developer, dan filmmaker.")
-link(doc.add_paragraph(), "[ Kunjungi Creation Vault ]", "https://www.creationvault.art/")
 
-# 11: sumber
+# 10: tanya jawab dari keyword pertanyaan
+doc.add_heading("Tanya jawab", level=2)
+doc.add_heading("Siapa VTuber Indonesia yang paling sukses di musik?", level=3)
+doc.add_paragraph("Jawaban langsung 2-4 kalimat.")
+
+# 11: ajakan dengan tautan internal
+doc.add_heading("Kamu VTuber yang ingin bikin musik? Ayo ngobrol!", level=3)
+p = doc.add_paragraph("Creation Vault adalah tim studio audio untuk musisi, VTuber, kreator konten, game developer, dan filmmaker. Kami mengerjakan ")
+link(p, "produksi musik", "https://www.creationvault.art/music-production/")
+p.add_run(", mixing, mastering, dan sound design.")
+link(doc.add_paragraph(), "[ Hubungi Creation Vault ]", "https://www.creationvault.art/contact/")
+
+# 12: sumber
 doc.add_heading("Sumber data", level=2)
 p = doc.add_paragraph("Wikipedia, Hoshimachi Suisei: ", style="List Bullet")
 link(p, "https://en.wikipedia.org/wiki/Hoshimachi_Suisei", "https://en.wikipedia.org/wiki/Hoshimachi_Suisei")
@@ -376,9 +523,17 @@ doc.save("creationvault-topik-id.docx")
 
 ---
 
-## 6. Cek sebelum menyerahkan file
+## 7. Cek sebelum menyerahkan file
 
-- [ ] Kesebelas blok ada dan urutannya sesuai bagian 3.
+- [ ] Kedua belas blok ada dan urutannya sesuai bagian 4.
+- [ ] Lembar keyword (`.keywords.md`) ikut diserahkan, lengkap dengan alamat (slug).
+- [ ] Keyword utama ada di judul, ringkasan, dan paragraf pembuka; minimal dua judul bagian
+      memuat keyword pendukung atau pertanyaan.
+- [ ] Setiap judul bagian dibuka dengan kalimat jawaban; fakta penting menyebut nama lengkap,
+      angka, tahun, dan sumber dalam satu kalimat.
+- [ ] Blok Tanya jawab berisi 3-5 pertanyaan dari keyword pertanyaan.
+- [ ] Ada satu tautan internal ke halaman layanan, dan tombol ajakan mengarah ke /contact/.
+- [ ] Tidak ada penumpukan keyword dan tidak ada `<meta name="keywords">`.
 - [ ] Setiap angka dan fakta punya sumber di daftar Sumber.
 - [ ] Tidak ada em dash (—) atau en dash (–) sebagai penyambung kalimat.
 - [ ] Tidak ada kata kosong dari daftar "Hindari" di bagian 2.
@@ -389,5 +544,5 @@ doc.save("creationvault-topik-id.docx")
       paragraf ketiga; tanpa text box atau grafik bawaan Word.
 - [ ] Versi ID dan EN (kalau ada) memakai gambar, angka, dan sumber yang sama.
 
-Setelah upload, admin memeriksa draft di dashboard, mengecek alamat (slug) dan bahasa, lalu
-menekan "Publikasikan".
+Setelah upload, admin memeriksa draft di dashboard, mengisi alamat (slug) dari lembar keyword,
+mengecek bahasa, lalu menekan "Publikasikan".

@@ -706,7 +706,7 @@ function renderArticlePage(a) {
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/assets/css/article.css" />
+  <link rel="stylesheet" href="/assets/css/article.css?v=20261207e" />
 </head>
 <body>
   <header class="a-bar">
@@ -723,7 +723,14 @@ ${a.html}
       </div>
     </article>
   </main>
-  <footer class="a-foot"><a href="/">${id ? "Kembali ke beranda" : "Back to home"}</a></footer>
+  <footer class="a-foot">
+    <section class="a-cta">
+      <h2>${id ? "Punya proyek? Ayo ngobrol!" : "Got a project? Let's talk!"}</h2>
+      <p>${id ? "Ceritakan kebutuhanmu ke tim Creation Vault." : "Tell the Creation Vault team what you need."}</p>
+      <a class="article-btn" href="/contact/">${id ? "Hubungi kami" : "Contact us"}</a>
+    </section>
+    <a href="/">${id ? "Kembali ke beranda" : "Back to home"}</a>
+  </footer>
 </body>
 </html>
 `;

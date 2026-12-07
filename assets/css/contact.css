@@ -1,0 +1,60 @@
+/* /contact/: built on article.css (palette, type, top bar, buttons). */
+.c-main { max-width: 1080px; margin: 0 auto; padding: clamp(40px, 7vw, 88px) var(--gutter) clamp(48px, 7vw, 80px); }
+.c-kicker { margin: 0 0 14px; font-size: 15px; font-weight: 600; color: var(--ink-soft); }
+.c-main h1 { margin: 0 0 20px; max-width: 820px; font-size: clamp(38px, 5.4vw, 64px); line-height: 1.04; letter-spacing: -0.04em; font-weight: 800; }
+.c-lead { margin: 0; max-width: 680px; font-size: clamp(18px, 1.9vw, 21px); line-height: 1.55; color: var(--ink-soft); }
+
+/* Channels: WhatsApp is the fastest route, so it gets the filled card. */
+.c-cards { list-style: none; margin: clamp(36px, 5vw, 56px) 0 0; padding: 0; display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 16px; }
+.c-card { display: flex; flex-direction: column; gap: 10px; padding: 28px; border-radius: 24px; box-shadow: inset 0 0 0 1.5px var(--navy-10); }
+.c-card h2 { margin: 0; font-size: 22px; line-height: 1.25; letter-spacing: -0.01em; }
+.c-card p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--ink-soft); }
+.c-card__go { margin-top: auto; padding-top: 10px; }
+.c-card .a-link { overflow-wrap: anywhere; }
+.c-card--main { background: var(--navy); color: var(--white); box-shadow: none; }
+.c-card--main p { color: #dfe2ea; }
+.c-card--main .article-btn { background: var(--peach); color: var(--navy) !important; }
+.c-card--main .article-btn:hover { background: var(--white); }
+.c-card--main :focus-visible { outline-color: var(--peach); }
+
+/* Form beside the practical notes. */
+.c-split { margin-top: clamp(48px, 7vw, 80px); display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 72px); align-items: start; }
+.c-split h2 { margin: 0 0 8px; font-size: clamp(24px, 2.6vw, 30px); line-height: 1.2; letter-spacing: -0.02em; }
+.c-note { margin: 0 0 24px; font-size: 16px; color: var(--ink-soft); }
+.c-form { display: grid; gap: 18px; }
+.c-field { display: grid; gap: 6px; }
+.c-field label { font-size: 15px; font-weight: 600; }
+.c-field input, .c-field select, .c-field textarea {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 10px 14px;
+  border: 1.5px solid rgba(29, 43, 83, 0.35);
+  border-radius: 12px;
+  background: var(--white);
+  color: var(--navy);
+  font: inherit;
+  font-size: 16px;
+}
+.c-field textarea { min-height: 140px; resize: vertical; line-height: 1.55; }
+.c-field input:focus, .c-field select:focus, .c-field textarea:focus { outline: none; border-color: var(--navy); box-shadow: 0 0 0 2px var(--peach); }
+.c-field [aria-invalid="true"] { border-color: #b3261e; }
+.c-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.c-actions .article-btn { border: 0; font-family: inherit; }
+.c-status { margin: 0; min-height: 1.5em; font-size: 15px; }
+.c-status.is-error { color: #b3261e; }
+
+.c-info { margin: 0; padding: 28px; border-radius: 24px; background: var(--peach-soft); }
+.c-info div + div { margin-top: 20px; }
+.c-info dt { font-weight: 700; }
+.c-info dd { margin: 4px 0 0; font-size: 16px; line-height: 1.6; }
+
+
+@media (max-width: 900px) {
+  .c-cards { grid-template-columns: 1fr; }
+  .c-split { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .c-card, .c-info { padding: 22px; border-radius: 20px; }
+  .c-actions { flex-direction: column; align-items: stretch; }
+  .c-actions .article-btn, .c-actions .a-link { justify-content: center; }
+}

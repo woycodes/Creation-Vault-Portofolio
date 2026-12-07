@@ -20,6 +20,7 @@ body { background: #eef0f5; font-size: 16px; }
   white-space: nowrap;
   transition: background 0.2s, color 0.2s;
 }
+a.d-btn { text-decoration: none; }
 .d-btn:hover { background: #2a3b6e; }
 .d-btn:active { background: #121c38; }
 .d-btn:disabled { opacity: 0.45; cursor: not-allowed; }

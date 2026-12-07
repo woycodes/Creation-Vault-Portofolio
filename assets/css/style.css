@@ -776,5 +776,7 @@ p { margin: 0; }
 /* "Discuss" and "More about" links under each service. */
 .feature__links { display: flex; flex-wrap: wrap; gap: 0 28px; margin: 28px 0 0; }
 .feature__links .link-text { margin-top: 0; }
-.footer__mail { width: 100%; max-width: 1400px; margin: 16px auto 0; padding: 0 8px; font-size: 14px; color: var(--ink-soft); }
-.footer__mail a { color: var(--navy); font-weight: 600; text-underline-offset: 3px; }
+
+.contact__more { margin-top: 14px; font-size: 15px; }
+.contact__more a { display: inline-flex; align-items: center; min-height: var(--tap); color: var(--white); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.contact__more a:hover { color: var(--peach); }

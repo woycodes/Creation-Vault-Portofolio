@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("cv-lang"); } catch (e) {}
+      var first = (navigator.languages && navigator.languages[0]) || navigator.language || "";
+      var indo = /^(id|in)(-|$)/i.test(first);
+      var lang = saved === "id" || saved === "en" ? saved : indo ? "id" : "en";
+      var root = document.documentElement;
+      root.dataset.lang = lang;
+      if (lang === "en") {
+        root.setAttribute("data-i18n-pending", "");
+        setTimeout(function () { root.removeAttribute("data-i18n-pending"); }, 2000);
+      }
+    })();
+  </script>
+  <style>html[data-i18n-pending] body { visibility: hidden; }</style>
+  <title>Kontak · Creation Vault</title>
+  <meta name="description" content="Creation Vault adalah studio produksi audio, desain visual, dan pengembangan web independen. Hubungi kami lewat WhatsApp, email, atau Discord untuk memulai proyek kreatifmu." />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="canonical" href="https://www.creationvault.art/contact/" />
+  <link rel="icon" type="image/svg+xml" href="/assets/img/mark.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Creation Vault" />
+  <meta property="og:url" content="https://www.creationvault.art/contact/" />
+  <meta property="og:title" content="Mulai Proyek Kreatifmu Bersama Creation Vault" />
+  <meta property="og:description" content="Creation Vault adalah studio produksi audio, desain visual, dan pengembangan web independen. Hubungi kami lewat WhatsApp, email, atau Discord untuk memulai proyek kreatifmu." />
+  <meta property="og:image" content="https://www.creationvault.art/assets/img/og-banner.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="id_ID" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Mulai Proyek Kreatifmu Bersama Creation Vault" />
+  <meta name="twitter:description" content="Creation Vault adalah studio produksi audio, desain visual, dan pengembangan web independen. Hubungi kami lewat WhatsApp, email, atau Discord untuk memulai proyek kreatifmu." />
+  <meta name="twitter:image" content="https://www.creationvault.art/assets/img/og-banner.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "ContactPage",
+        "@id": "https://www.creationvault.art/contact/#page",
+        "url": "https://www.creationvault.art/contact/",
+        "name": "Kontak Creation Vault",
+        "description": "Creation Vault adalah studio produksi audio, desain visual, dan pengembangan web independen. Hubungi kami lewat WhatsApp, email, atau Discord untuk memulai proyek kreatifmu.",
+        "inLanguage": [
+          "id",
+          "en"
+        ],
+        "isPartOf": {
+          "@type": "WebSite",
+          "url": "https://www.creationvault.art/",
+          "name": "Creation Vault"
+        },
+        "about": {
+          "@id": "https://www.creationvault.art/#business"
+        }
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "ProfessionalService",
+        "@id": "https://www.creationvault.art/#business",
+        "name": "Creation Vault",
+        "alternateName": "creationvault.art",
+        "url": "https://www.creationvault.art/",
+        "logo": "https://www.creationvault.art/assets/img/logo-lockup.png",
+        "image": "https://www.creationvault.art/assets/img/og-banner.png",
+        "description": "Studio kreatif multidisiplin yang berfokus pada produksi musik (komposisi, aransemen, mixing, mastering, sound design), desain visual dan aset kreator, serta pengembangan situs web profil. Dikelola oleh tim beranggotakan empat spesialis di bidang audio, visual, dan teknologi web untuk melayani proyek independen maupun komersial secara global.",
+        "email": "creationvaultteam@gmail.com",
+        "sameAs": [
+          "https://www.instagram.com/creationvault.art",
+          "https://x.com/creationvaultx",
+          "https://discord.gg/B3VykCjnA",
+          "https://open.spotify.com/playlist/4H1C8DFeVMDkgfle3dFp4M"
+        ],
+        "telephone": "+62-859-2651-7005",
+        "knowsAbout": [
+          "Music Production",
+          "Audio Mixing and Mastering",
+          "Sound Design",
+          "Custom Background Music",
+          "VTuber Original Song Production",
+          "2D Illustration and Visual Design",
+          "Web Development"
+        ],
+        "areaServed": "Worldwide",
+        "availableLanguage": [
+          "Indonesian",
+          "English"
+        ],
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "customer service",
+          "email": "creationvaultteam@gmail.com",
+          "telephone": "+62-859-2651-7005",
+          "url": "https://www.creationvault.art/contact/",
+          "availableLanguage": [
+            "Indonesian",
+            "English"
+          ]
+        }
+      }
+    ]
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/article.css?v=20261207e" />
+  <link rel="stylesheet" href="/assets/css/contact.css?v=20261207b" />
+</head>
+<body>
+  <header class="a-bar">
+    <a class="a-brand" href="/" aria-label="Creation Vault, home"><span class="logo-lockup" aria-hidden="true"></span></a>
+    <div class="a-bar__end">
+      <button class="a-link a-lang" id="langBtn" type="button" aria-label="Ganti bahasa / Change language">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm7.9 9h-3.4a15.7 15.7 0 0 0-1.4-6.3A8 8 0 0 1 19.9 11ZM12 4c.9 1.2 2.3 3.7 2.5 7h-5C9.7 7.7 11.1 5.2 12 4ZM8.9 4.7A15.7 15.7 0 0 0 7.5 11H4.1a8 8 0 0 1 4.8-6.3ZM4.1 13h3.4a15.7 15.7 0 0 0 1.4 6.3A8 8 0 0 1 4.1 13Zm7.9 7c-.9-1.2-2.3-3.7-2.5-7h5c-.2 3.3-1.6 5.8-2.5 7Zm3.1-.7a15.7 15.7 0 0 0 1.4-6.3h3.4a8 8 0 0 1-4.8 6.3Z"/></svg>
+        <span id="langLabel">ID</span>
+      </button>
+      <a class="a-link" href="/" data-en="Home">Beranda</a>
+    </div>
+  </header>
+
+  <main class="c-main">
+    <p class="c-kicker" data-en="Contact">Kontak</p>
+    <h1 data-en="Start Your Creative Project with Creation Vault">Mulai Proyek Kreatifmu Bersama Creation Vault</h1>
+    <p class="c-lead" data-en="Creation Vault is an independent audio production, visual design, and web development studio. We help musicians, content creators, VTubers, and digital brands bring original works from concept to release.">Creation Vault adalah studio produksi audio, desain visual, dan pengembangan web independen. Kami membantu musisi, kreator konten, VTuber, dan merek digital mewujudkan karya orisinal dari konsep hingga rilis.</p>
+
+    <ul class="c-cards">
+      <li class="c-card c-card--main">
+        <h2 data-en="Quick chat via WhatsApp">Diskusi cepat via WhatsApp</h2>
+        <p data-en="Best for quick inquiries, rate estimates, and production schedule availability.">Cocok untuk konsultasi singkat, tanya estimasi biaya, atau cek ketersediaan jadwal produksi.</p>
+        <p class="c-card__go"><a class="article-btn" href="https://wa.me/6285926517005?text=Halo%20Creation%20Vault%2C%20saya%20ingin%20diskusi%20proyek." target="_blank" rel="noopener" data-en="Chat on WhatsApp">Chat lewat WhatsApp</a></p>
+        <p>+62 859-2651-7005</p>
+      </li>
+      <li class="c-card">
+        <h2 data-en="Send a project brief via email">Kirim brief proyek via email</h2>
+        <p data-en="Best for sending song references, technical specifications, and commercial partnership inquiries.">Cocok untuk mengirim referensi lagu, detail teknis proyek, dokumen kerja sama komersial, atau lamaran kolaborasi.</p>
+        <p class="c-card__go"><a class="a-link" href="mailto:creationvaultteam@gmail.com">creationvaultteam@gmail.com</a></p>
+      </li>
+      <li class="c-card">
+        <h2 data-en="Community and chat via Discord">Komunitas dan diskusi via Discord</h2>
+        <p data-en="Direct contact for coordinating creator and VTuber projects.">Komunikasi langsung untuk koordinasi proyek kreator dan VTuber.</p>
+        <p class="c-card__go"><a class="a-link" href="https://discord.gg/B3VykCjnA" target="_blank" rel="noopener" data-en="Join the Discord">Gabung Discord</a></p>
+      </li>
+    </ul>
+
+    <div class="c-split">
+      <section aria-labelledby="formTitle">
+        <h2 id="formTitle" data-en="Write your message here">Tulis pesanmu di sini</h2>
+        <p class="c-note" data-en="Your message is sent through WhatsApp. Prefer email? Use the second button.">Pesanmu dikirim lewat WhatsApp. Lebih suka email? Pakai tombol kedua.</p>
+        <form class="c-form" id="contactForm" data-mail="creationvaultteam@gmail.com" novalidate>
+          <div class="c-field">
+            <label for="cName" data-en="Name or stage name">Nama / nama panggung</label>
+            <input id="cName" name="nama" type="text" autocomplete="name" required />
+          </div>
+          <div class="c-field">
+            <label for="cReach" data-en="Email or Discord username">Email atau username Discord</label>
+            <input id="cReach" name="kontak" type="text" autocomplete="email" required />
+          </div>
+          <div class="c-field">
+            <label for="cService" data-en="Service">Kategori layanan</label>
+            <select id="cService" name="layanan" required>
+              <option value="Produksi Musik & Aransemen" data-slug="music-production" data-en="Music Production &amp;amp; Arrangement">Produksi Musik &amp; Aransemen</option>
+              <option value="Mixing & Mastering" data-slug="mixing-mastering" data-en="Mixing &amp;amp; Mastering">Mixing &amp; Mastering</option>
+              <option value="Custom BGM" data-slug="custom-bgm" data-en="Custom BGM">Custom BGM</option>
+              <option value="Sound Design" data-slug="sound-design" data-en="Sound Design">Sound Design</option>
+              <option value="Desain Visual & Ilustrasi" data-slug="visual" data-en="Visual Design &amp;amp; Illustration">Desain Visual &amp; Ilustrasi</option>
+              <option value="Pembuatan Website Profil" data-slug="web" data-en="Profile Website">Pembuatan Website Profil</option>
+              <option value="Lainnya" data-slug="other" data-en="Other">Lainnya</option>
+            </select>
+          </div>
+          <div class="c-field">
+            <label for="cDetail" data-en="Project details and references">Detail dan referensi proyek</label>
+            <textarea id="cDetail" name="detail" required></textarea>
+          </div>
+          <div class="c-actions">
+            <button class="article-btn" type="submit" data-en="Send message to the team">Kirim Pesan ke Tim</button>
+            <button class="a-link" type="button" id="contactMail" data-en="Send by email instead">Kirim lewat email</button>
+          </div>
+          <p class="c-status" id="contactStatus" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+
+      <dl class="c-info">
+        <div>
+          <dt data-en="Response time">Waktu respons</dt>
+          <dd data-en="Within 24 hours on business days.">Maksimal 1×24 jam pada hari kerja.</dd>
+        </div>
+        <div>
+          <dt data-en="Availability">Cakupan layanan</dt>
+          <dd data-en="Remote collaboration for clients in Indonesia and worldwide, in English and Indonesian.">Kolaborasi jarak jauh (remote) untuk klien di Indonesia maupun internasional. Komunikasi dalam Bahasa Indonesia dan Bahasa Inggris.</dd>
+        </div>
+        <div>
+          <dt data-en="Social media">Media sosial</dt>
+          <dd>Instagram <a href="https://www.instagram.com/creationvault.art" target="_blank" rel="noopener noreferrer">@creationvault.art</a> · X <a href="https://x.com/creationvaultx" target="_blank" rel="noopener noreferrer">@creationvaultx</a></dd>
+        </div>
+        <div>
+          <dt data-en="Audio services">Layanan audio</dt>
+          <dd><a href="/mixing-mastering/">Mixing &amp; Mastering</a> · <a href="/music-production/">Music Production</a> · <a href="/custom-bgm/">Custom BGM</a></dd>
+        </div>
+      </dl>
+    </div>
+  </main>
+
+
+  <script src="/assets/js/page-lang.js?v=20261207a"></script>
+  <script src="/assets/js/contact.js?v=20261207a"></script>
+</body>
+</html>
