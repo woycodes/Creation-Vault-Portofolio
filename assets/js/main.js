@@ -406,7 +406,8 @@
     b.addEventListener("mouseenter", roll);
   });
 
-  // Stream count: counts up from 0 with a shake that settles, then pops (bigger, bolder,
+  // Stream count: the HTML already holds the final number (for crawlers and no-JS readers); this
+  // only animates it. Counts up from 0 with a shake that settles, then pops (bigger, bolder,
   // peach glow) and returns to normal. Runs once, when the number comes into view.
   const fmt = fmtCount;
   $$("[data-count-to]").forEach((el) => {

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem("cv-lang"); } catch (e) {}
+      var first = (navigator.languages && navigator.languages[0]) || navigator.language || "";
+      var indo = /^(id|in)(-|$)/i.test(first);
+      var lang = saved === "id" || saved === "en" ? saved : indo ? "id" : "en";
+      var root = document.documentElement;
+      root.dataset.lang = lang;
+      if (lang === "en") {
+        root.setAttribute("data-i18n-pending", "");
+        setTimeout(function () { root.removeAttribute("data-i18n-pending"); }, 2000);
+      }
+    })();
+  </script>
+  <style>html[data-i18n-pending] body { visibility: hidden; }</style>
+  <title>Mixing &amp; Mastering · Creation Vault</title>
+  <meta name="description" content="Mixing dan mastering untuk musik cover dan original: rapikan timing, tuning nada yang offpitch, dan racik semua audio jadi satu hasil yang jernih. Creation Vault, studio audio." />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="canonical" href="https://www.creationvault.art/mixing-mastering/" />
+  <link rel="icon" type="image/svg+xml" href="/assets/img/mark.svg" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Creation Vault" />
+  <meta property="og:url" content="https://www.creationvault.art/mixing-mastering/" />
+  <meta property="og:title" content="Mixing &amp; Mastering · Creation Vault" />
+  <meta property="og:description" content="Mixing dan mastering untuk musik cover dan original: rapikan timing, tuning nada yang offpitch, dan racik semua audio jadi satu hasil yang jernih. Creation Vault, studio audio." />
+  <meta property="og:image" content="https://www.creationvault.art/assets/img/og-banner.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="id_ID" />
+  <meta property="og:locale:alternate" content="en_US" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Mixing &amp; Mastering · Creation Vault" />
+  <meta name="twitter:description" content="Mixing dan mastering untuk musik cover dan original: rapikan timing, tuning nada yang offpitch, dan racik semua audio jadi satu hasil yang jernih. Creation Vault, studio audio." />
+  <meta name="twitter:image" content="https://www.creationvault.art/assets/img/og-banner.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/assets/css/article.css?v=20261205f" />
+  <link rel="stylesheet" href="/assets/css/cards.css?v=20261205c" />
+  <link rel="stylesheet" href="/assets/css/service.css?v=20261207a" />
+</head>
+<body>
+  <header class="a-bar">
+    <a class="a-brand" href="/" aria-label="Creation Vault, home"><span class="logo-lockup" aria-hidden="true"></span></a>
+    <div class="a-bar__end">
+      <button class="a-link a-lang" id="langBtn" type="button" aria-label="Ganti bahasa / Change language">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm7.9 9h-3.4a15.7 15.7 0 0 0-1.4-6.3A8 8 0 0 1 19.9 11ZM12 4c.9 1.2 2.3 3.7 2.5 7h-5C9.7 7.7 11.1 5.2 12 4ZM8.9 4.7A15.7 15.7 0 0 0 7.5 11H4.1a8 8 0 0 1 4.8-6.3ZM4.1 13h3.4a15.7 15.7 0 0 0 1.4 6.3A8 8 0 0 1 4.1 13Zm7.9 7c-.9-1.2-2.3-3.7-2.5-7h5c-.2 3.3-1.6 5.8-2.5 7Zm3.1-.7a15.7 15.7 0 0 0 1.4-6.3h3.4a8 8 0 0 1-4.8 6.3Z"/></svg>
+        <span id="langLabel">ID</span>
+      </button>
+      <a class="a-link" href="/#layanan" data-en="All services">Semua layanan</a>
+    </div>
+  </header>
+
+  <main class="a-main">
+    <article class="a-article">
+      <p class="a-meta" data-en="Creation Vault service">Layanan Creation Vault</p>
+      <h1>Mixing &amp; Mastering</h1>
+      <p class="s-lead" data-en="Make your cover or original music sound clearer and more luxurious! We bring out your music&#x27;s full potential!">Buat musik cover atau original kamu terasa lebih jernih dan mewah! Kita memaksimalkan potensi musik kamu!</p>
+      <div class="a-body">
+        <h2 data-en="What we do">Yang kami kerjakan</h2>
+        <ul>
+          <li data-en="Fixing messy audio timing">Benerin timing audio yang berantakan</li>
+          <li data-en="Tuning off-pitch notes">Tuning beberapa nada yang offpitch</li>
+          <li data-en="Blending all your audio into one seriously tasty dish!">Racik semua audio mu menjadi hidangan yang kece banget!</li>
+        </ul>
+
+        <h2 data-en="Before and after examples">Contoh before dan after</h2>
+        <!-- TODO(abdul): deskripsi perbedaan before/after per lagu (misalnya vokal, keseimbangan level, ruang), dengan kata-kata tim sendiri -->
+      <div class="s-demo">
+        <p data-en="&lt;strong&gt;Before: Kokoro no Tamago (Mega Fan Cover 28 VTubers)&lt;/strong&gt;"><strong>Before: Kokoro no Tamago (Mega Fan Cover 28 VTubers)</strong></p>
+        <audio controls preload="none"><source src="/assets/sounds/kokoro-before-30s.m4a" type="audio/mp4" /></audio>
+        <p class="s-note" data-en="A 30-second excerpt of the version before mixing and mastering.">Potongan 30 detik dari versi sebelum mixing dan mastering.</p>
+      </div>
+      <div class="s-demo">
+        <p data-en="&lt;strong&gt;After: Kokoro no Tamago (Mega Fan Cover 28 VTubers)&lt;/strong&gt;"><strong>After: Kokoro no Tamago (Mega Fan Cover 28 VTubers)</strong></p>
+        <audio controls preload="none"><source src="/assets/sounds/kokoro-after-30s.m4a" type="audio/mp4" /></audio>
+        <p class="s-note" data-en="The same 30-second excerpt after mixing and mastering by Creation Vault.">Potongan 30 detik yang sama setelah mixing dan mastering oleh Creation Vault.</p>
+      </div>
+      <div class="s-demo">
+        <p data-en="&lt;strong&gt;Before: Poor Unfortunate Souls (Sergie Vergio Cover)&lt;/strong&gt;"><strong>Before: Poor Unfortunate Souls (Sergie Vergio Cover)</strong></p>
+        <audio controls preload="none"><source src="/assets/sounds/souls-before-30s.m4a" type="audio/mp4" /></audio>
+        <p class="s-note" data-en="A 30-second excerpt of the version before mixing and mastering.">Potongan 30 detik dari versi sebelum mixing dan mastering.</p>
+      </div>
+      <div class="s-demo">
+        <p data-en="&lt;strong&gt;After: Poor Unfortunate Souls (Sergie Vergio Cover)&lt;/strong&gt;"><strong>After: Poor Unfortunate Souls (Sergie Vergio Cover)</strong></p>
+        <audio controls preload="none"><source src="/assets/sounds/souls-after-30s.m4a" type="audio/mp4" /></audio>
+        <p class="s-note" data-en="The same 30-second excerpt after mixing and mastering by Creation Vault.">Potongan 30 detik yang sama setelah mixing dan mastering oleh Creation Vault.</p>
+      </div>
+
+        <h2 data-en="Who and what it is for">Untuk siapa dan apa</h2>
+        <p data-en="Cover songs and original music, including group covers with many singers. Example projects: &lt;em&gt;Kokoro no Tamago&lt;/em&gt; (Buono!), a mega fan cover by 28 VTubers, and &lt;em&gt;Poor Unfortunate Souls&lt;/em&gt;, a solo cover by Sergie Vergio.">Musik cover dan lagu original, termasuk cover grup dengan banyak penyanyi. Contoh proyek: <em>Kokoro no Tamago</em> (Buono!), mega fan cover oleh 28 VTuber, dan <em>Poor Unfortunate Souls</em>, cover solo oleh Sergie Vergio.</p>
+        <!-- TODO(abdul): genre yang biasa dikerjakan, format file yang diterima (stem/multitrack, WAV/MP3, sample rate) dan format hasil -->
+
+        <h2 data-en="How we work">Proses kerja</h2>
+        <ol>
+          <li data-en="Tell us about your project on WhatsApp, by email, or through the form on the homepage.">Ceritakan kebutuhan proyekmu lewat WhatsApp, email, atau form di halaman utama.</li>
+          <li data-en="Talk it through with the Creation Vault team to agree on the direction.">Konsultasi dengan tim Creation Vault untuk menyamakan arah.</li>
+          <!-- TODO(abdul): langkah setelah konsultasi (kirim file, pengerjaan, review, revisi, pengiriman hasil, pembayaran) -->
+        </ol>
+
+        <h2 data-en="Pricing and turnaround">Harga dan estimasi durasi</h2>
+        <p data-en="Ask about pricing and turnaround when you contact us on WhatsApp or by email.">Tanyakan harga dan estimasi durasi pengerjaan saat konsultasi lewat WhatsApp atau email.</p>
+        <!-- TODO(abdul): harga Mixing & Mastering (mulai dari / per lagu / per menit) -->
+        <!-- TODO(abdul): estimasi durasi pengerjaan Mixing & Mastering dan jumlah revisi standar -->
+
+        <h2 data-en="What you get">Yang kamu dapat</h2>
+        <ul>
+          <li data-en="Quality and total commitment">Kualitas dan totalitas</li>
+          <li data-en="Free marketing &amp;amp; music distribution consultation (we help until it&#x27;s clear!)*">Gratis konsultasi marketing &amp; distribusi musik (kami bantu sampai clear!)*</li>
+          <li data-en="Unlimited free revisions for loyal customers*">Gratis revisi tanpa batas jika menjadi pelanggan setia*</li>
+          <li data-en="More benefits when you partner with us*">Banyak keuntungan lain jika berpartnership dengan kami*</li>
+        </ul>
+        <p class="s-note" data-en="*Terms &amp;amp; conditions apply, depending on the situation.">*Syarat &amp; ketentuan berlaku, menyesuaikan kondisi.</p>
+
+        <h2 data-en="From a client">Kata klien</h2>
+        <blockquote>“Mixingan team nya, emang bagus di clarity . I love it! Balancing db nya juga rapih jir”</blockquote>
+        <p class="s-note">Sergie Vergio, Singer</p>
+
+        <h2 data-en="Order or ask first">Pesan atau tanya dulu</h2>
+        <div class="s-cta">
+          <a class="article-btn" href="https://wa.me/6285926517005?text=Halo%20Creation%20Vault%2C%20saya%20ingin%20memesan%20layanan%20audio." target="_blank" rel="noopener" data-en="Chat on WhatsApp">Chat lewat WhatsApp</a>
+          <a class="a-link" href="/#mixing" data-en="Hear the demos on the homepage">Dengarkan demo di halaman utama</a>
+        </div>
+        <p><span data-en="Email:">Email:</span> <a class="s-mail" href="mailto:creationvaultteam@gmail.com">creationvaultteam@gmail.com</a></p>
+      </div>
+    </article>
+  </main>
+
+  <footer class="a-foot">
+    <p class="s-more"><span data-en="Other services:">Layanan lain:</span> <a href="/music-production/">Music Production</a> <a href="/custom-bgm/">Custom BGM</a> <a href="/articles/" data-en="Articles">Artikel</a> <a href="/ai.md" data-en="Fact sheet">Ringkasan fakta</a></p>
+  </footer>
+  <script src="/assets/js/page-lang.js?v=20261207a"></script>
+</body>
+</html>

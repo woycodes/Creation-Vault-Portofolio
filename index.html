@@ -42,11 +42,69 @@
   <meta name="twitter:title" content="Creation Vault · Mixing, Mastering, Music Production &amp; Sound Design" />
   <meta name="twitter:description" content="Creation Vault: studio audio untuk mixing &amp; mastering, music production, custom BGM, serta sound design video dan film." />
   <meta name="twitter:image" content="https://www.creationvault.art/assets/img/og-banner.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ProfessionalService",
+    "@id": "https://www.creationvault.art/#business",
+    "name": "Creation Vault",
+    "url": "https://www.creationvault.art/",
+    "description": "Creation Vault: studio audio untuk mixing & mastering, music production, custom BGM, serta sound design video dan film.",
+    "email": "creationvaultteam@gmail.com",
+    "sameAs": [
+      "https://instagram.com/creationvault.art",
+      "https://open.spotify.com/playlist/4H1C8DFeVMDkgfle3dFp4M",
+      "https://discord.gg/B3VykCjnA"
+    ],
+    "hasOfferCatalog": {
+      "@type": "OfferCatalog",
+      "name": "Layanan",
+      "itemListElement": [
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "Service",
+            "name": "Mixing & Mastering",
+            "url": "https://www.creationvault.art/mixing-mastering/",
+            "description": "Buat musik cover atau original kamu terasa lebih jernih dan mewah! Benerin timing audio yang berantakan, tuning nada yang offpitch, dan racik semua audio jadi satu.",
+            "provider": {
+              "@id": "https://www.creationvault.art/#business"
+            }
+          }
+        },
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "Service",
+            "name": "Music Production",
+            "url": "https://www.creationvault.art/music-production/",
+            "description": "Apa yang kamu bayangkan bisa jadi alunan simfoni beneran! Bukan sekedar lagu, full song writing dengan cerita.",
+            "provider": {
+              "@id": "https://www.creationvault.art/#business"
+            }
+          }
+        },
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "Service",
+            "name": "Custom BGM",
+            "url": "https://www.creationvault.art/custom-bgm/",
+            "description": "Musik 100% original untuk konten YouTube, social media, game development, iklan dan brand, menyesuaikan mood kamu.",
+            "provider": {
+              "@id": "https://www.creationvault.art/#business"
+            }
+          }
+        }
+      ]
+    }
+  }
+  </script>
   <link rel="icon" type="image/svg+xml" href="assets/img/mark.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Silkscreen&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="assets/css/style.css?v=20261205c" />
+  <link rel="stylesheet" href="assets/css/style.css?v=20261207b" />
   <link rel="stylesheet" href="assets/css/cards.css?v=20261205c" />
 </head>
 <body>
@@ -81,8 +139,8 @@
         </div>
       </div>
       <a class="nav__link" href="#spotify">Spotify Playlist</a>
-      <!-- Shown by articles-home.js once at least one article is published. -->
-      <a class="nav__link" id="navArticles" href="articles/" hidden data-en="Articles">Artikel</a>
+      <!-- Visible in the raw HTML for crawlers; articles-home.js hides it when the chosen language has no articles. -->
+      <a class="nav__link" id="navArticles" href="articles/" data-en="Articles">Artikel</a>
       <!-- Hidden until real prices exist: remove "hidden" here and on #harga together. -->
       <a class="nav__link" href="#harga" hidden data-en="Pricing">Harga</a>
       <a class="nav__link" href="#kontak" data-en="Consultation">Konsultasi</a>
@@ -136,7 +194,10 @@
           <li data-en="Tuning off-pitch notes">Tuning beberapa nada yang offpitch</li>
           <li data-en="Blending all your audio into one seriously tasty dish!">Racik semua Audio mu menjadi hidangan yang kece banget!</li>
         </ul>
-        <a class="link-text" href="#kontak" data-en="Discuss mixing &amp; mastering">Diskusikan mixing &amp; mastering</a>
+        <p class="feature__links">
+          <a class="link-text" href="#kontak" data-en="Discuss mixing &amp; mastering">Diskusikan mixing &amp; mastering</a>
+          <a class="link-text" href="mixing-mastering/" data-en="More about mixing &amp; mastering">Selengkapnya tentang mixing &amp; mastering</a>
+        </p>
       </div>
       <!-- Real projects, each as Before and After of the same take. The switch applies to
            whichever track is playing (or was played last) and keeps the playhead. -->
@@ -176,7 +237,10 @@
           <li data-en="Not just a track: full songwriting with a story">Bukan sekedar lagu, Full Song Writing dengan cerita</li>
           <li data-en="Your assembled ideas become a masterpiece">Rakitan Idemu adalah mahakarya</li>
         </ul>
-        <a class="link-text" href="#kontak" data-en="Discuss music production">Diskusikan music production</a>
+        <p class="feature__links">
+          <a class="link-text" href="#kontak" data-en="Discuss music production">Diskusikan music production</a>
+          <a class="link-text" href="music-production/" data-en="More about music production">Selengkapnya tentang music production</a>
+        </p>
       </div>
       <!-- Real productions, played at full length. -->
       <div class="panel" data-tracks="ohkamu whatami">
@@ -208,7 +272,10 @@
           <li data-en="Matched to your mood">Menyesuaikan Mood kamu</li>
           <li data-en="100% original!">100% Original!</li>
         </ul>
-        <a class="link-text" href="#kontak" data-en="Discuss custom BGM">Diskusikan custom BGM</a>
+        <p class="feature__links">
+          <a class="link-text" href="#kontak" data-en="Discuss custom BGM">Diskusikan custom BGM</a>
+          <a class="link-text" href="custom-bgm/" data-en="More about custom BGM">Selengkapnya tentang custom BGM</a>
+        </p>
       </div>
       <!-- Real BGM work, played at full length. -->
       <div class="panel" data-tracks="dark memories">
@@ -244,7 +311,7 @@
         <h2 data-en="Our work released on Spotify">Karya kami yang di rilis di Spotify</h2>
         <p class="releases__lead" data-en="Our work is out on many digital music platforms and has passed">Karya kami sudah di rilis di berbagai macam Digital Music Platform dan mendapatkan lebih dari</p>
         <p class="releases__stat">
-          <span class="count" data-count-to="67000" aria-hidden="true">0</span><span class="count__plus" aria-hidden="true">+</span>
+          <span class="count" data-count-to="67000" aria-hidden="true">67.000</span><span class="count__plus" aria-hidden="true">+</span>
           <span class="sr-only" data-en="more than 67,000 total streams">lebih dari 67.000 total stream</span>
         </p>
         <p class="releases__unit" aria-hidden="true" data-en="total streams!">total stream!</p>
@@ -402,6 +469,7 @@
         <a href="https://discord.gg/B3VykCjnA" target="_blank" rel="noopener" aria-label="Discord"><svg aria-hidden="true"><use href="#i-dc" /></svg></a>
       </div>
     </div>
+    <p class="footer__mail"><span data-en="Email:">Email:</span> <a href="mailto:creationvaultteam@gmail.com">creationvaultteam@gmail.com</a> · <a href="ai.md" data-en="Fact sheet">Ringkasan fakta</a></p>
     <p class="footer__copy">© <span id="year">2026</span> Creation Vault · Mixing · Mastering · Production · Sound Design</p>
   </footer>
 
@@ -413,7 +481,7 @@
 
   <script src="assets/js/audio.js?v=20261205c" defer></script>
   <script src="assets/js/nebula.js?v=20261205c" defer></script>
-  <script src="assets/js/main.js?v=20261205c" defer></script>
+  <script src="assets/js/main.js?v=20261207a" defer></script>
   <script src="assets/js/articles-shared.js?v=20261205c" data-root="" defer></script>
   <script src="assets/js/articles-home.js?v=20261205c" defer></script>
 </body>
